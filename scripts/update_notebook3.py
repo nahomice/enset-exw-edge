@@ -1,9 +1,11 @@
-import json
 from pathlib import Path
+
 import nbformat
 from nbconvert.preprocessors import ExecutePreprocessor
 
-nb_path = Path("c:/Users/Nahom W/Desktop/project/Research/enset-exw-edge/notebooks/03_results_figures.ipynb")
+nb_path = Path(
+    "c:/Users/Nahom W/Desktop/project/Research/enset-exw-edge/notebooks/03_results_figures.ipynb"
+)
 nb = nbformat.read(nb_path, as_version=4)
 
 # Create the new markdown cell for multi-model benchmark
@@ -76,13 +78,13 @@ setup_cell = nb.cells[1]
 setup_cell.source = setup_cell.source.replace(
     "RESULTS_DIR = REPO_ROOT / 'results/npy_run'",
     "# You can inspect any model: 'results/models_comparison/small', 'wide', 'nano', 'k5', or 'npy_run'\n"
-    "RESULTS_DIR = REPO_ROOT / 'results/models_comparison/small' if (REPO_ROOT / 'results/models_comparison/small').exists() else REPO_ROOT / 'results/npy_run'"
+    "RESULTS_DIR = REPO_ROOT / 'results/models_comparison/small' if (REPO_ROOT / 'results/models_comparison/small').exists() else REPO_ROOT / 'results/npy_run'",
 )
 
 # Execute the notebook
-ep = ExecutePreprocessor(timeout=600, kernel_name='python3')
+ep = ExecutePreprocessor(timeout=600, kernel_name="python3")
 repo_dir = Path("c:/Users/Nahom W/Desktop/project/Research/enset-exw-edge")
-ep.preprocess(nb, {'metadata': {'path': str(repo_dir)}})
+ep.preprocess(nb, {"metadata": {"path": str(repo_dir)}})
 
 # Save executed notebook
 nbformat.write(nb, nb_path)

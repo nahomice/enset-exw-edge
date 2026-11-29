@@ -39,10 +39,23 @@ def farm_scores(predictor, cfg: dict, split: str) -> pd.DataFrame:
     df = df[df["split"] == split].reset_index(drop=True)
     rows = []
     for _, r in df.iterrows():
-        res = score_image(predictor, load_image(data_dir, r["path"]), cfg["tiles"]["size"], cfg["tiles"]["stride"],
-                          cfg["farm"]["tile_prob_threshold"])
-        rows.append(dict(image_id=r["image_id"], farm_id=r["farm_id"], farm_label=r["farm_label"],
-                         y_exw=int(r["farm_label"] == "exw_suspect"), risk=res["risk"], n_clusters=res["n_clusters"]))
+        res = score_image(
+            predictor,
+            load_image(data_dir, r["path"]),
+            cfg["tiles"]["size"],
+            cfg["tiles"]["stride"],
+            cfg["farm"]["tile_prob_threshold"],
+        )
+        rows.append(
+            dict(
+                image_id=r["image_id"],
+                farm_id=r["farm_id"],
+                farm_label=r["farm_label"],
+                y_exw=int(r["farm_label"] == "exw_suspect"),
+                risk=res["risk"],
+                n_clusters=res["n_clusters"],
+            )
+        )
     return pd.DataFrame(rows)
 
 
@@ -55,8 +68,12 @@ def farm_eval(predictor, cfg: dict, splits=("val", "test", "test_shift")) -> dic
         if not len(d):
             continue
         m = farm_metrics(d["risk"].values, d["y_exw"].values, thr)
-        sens = lambda idx, d=d: farm_metrics(d["risk"].values[idx], d["y_exw"].values[idx], thr)["sensitivity"]
-        spec = lambda idx, d=d: farm_metrics(d["risk"].values[idx], d["y_exw"].values[idx], thr)["specificity"]
+        sens = lambda idx, d=d: farm_metrics(d["risk"].values[idx], d["y_exw"].values[idx], thr)[
+            "sensitivity"
+        ]
+        spec = lambda idx, d=d: farm_metrics(d["risk"].values[idx], d["y_exw"].values[idx], thr)[
+            "specificity"
+        ]
         m["sensitivity_ci"] = grouped_bootstrap(d["farm_id"].values, sens, 500)
         m["specificity_ci"] = grouped_bootstrap(d["farm_id"].values, spec, 500)
         m["n_images"] = len(d)
@@ -78,4 +95,6 @@ def calibration_tiles(cfg: dict, tr: dict, seed: int = 0) -> np.ndarray:
 def save_json(obj, path: str | Path) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w") as f:
-        json.dump(obj, f, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
+        json.dump(
+            obj, f, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)
+        )

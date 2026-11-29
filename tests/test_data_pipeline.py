@@ -22,6 +22,11 @@ def test_tiles_built_per_split_and_no_ignore_labels(tiny_cfg):
 
 def test_synthetic_generation_is_deterministic(tiny_cfg, tmp_path):
     from exw.data.synthetic import generate_dataset
-    a = generate_dataset(tiny_cfg["synthetic"] and {**tiny_cfg, "synthetic": tiny_cfg["synthetic"]}, tmp_path / "a", seed=1)
+
+    a = generate_dataset(
+        tiny_cfg["synthetic"] and {**tiny_cfg, "synthetic": tiny_cfg["synthetic"]},
+        tmp_path / "a",
+        seed=1,
+    )
     b = generate_dataset(tiny_cfg, tmp_path / "b", seed=1)
     assert list(a["sha256"]) == list(b["sha256"])

@@ -19,9 +19,13 @@ def build_synthetic_manifest(cfg: dict, seed: int | None = None) -> pd.DataFrame
     data_dir = Path(cfg["paths"]["data_dir"])
     seed = cfg["seed"] if seed is None else seed
     raw = generate_dataset(cfg, data_dir, seed=seed)
-    df = make_splits(raw, group_by=cfg["split"]["group_by"],
-                     fractions=(cfg["split"]["train"], cfg["split"]["val"], cfg["split"]["test"]),
-                     seed=seed, holdout_styles=cfg["synthetic"].get("holdout_styles", []))
+    df = make_splits(
+        raw,
+        group_by=cfg["split"]["group_by"],
+        fractions=(cfg["split"]["train"], cfg["split"]["val"], cfg["split"]["test"]),
+        seed=seed,
+        holdout_styles=cfg["synthetic"].get("holdout_styles", []),
+    )
     df.to_csv(data_dir / MANIFEST, index=False)
     return df
 

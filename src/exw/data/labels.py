@@ -21,8 +21,13 @@ def _inter_frac(tx, ty, size, b) -> float:
     return ix * iy / float(size * size)
 
 
-def tile_labels(coords: np.ndarray, boxes: list[dict], size: int, box_frac: float = 0.5,
-                ignore_frac: float = 0.1) -> np.ndarray:
+def tile_labels(
+    coords: np.ndarray,
+    boxes: list[dict],
+    size: int,
+    box_frac: float = 0.5,
+    ignore_frac: float = 0.1,
+) -> np.ndarray:
     out = np.full(len(coords), HEALTHY, dtype=np.int8)
     for i, (x, y) in enumerate(coords):
         best = {EXW: 0.0, OTHER: 0.0}

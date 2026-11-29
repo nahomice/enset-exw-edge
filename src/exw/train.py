@@ -41,7 +41,8 @@ def make_ds(X_uint8, y, weights: dict, batch: int, train: bool, seed: int):
     ds = tf.data.Dataset.from_tensor_slices((preprocess(X_uint8), y.astype(np.int32), sw))
     if train:
         ds = ds.shuffle(min(len(y), 20000), seed=seed, reshuffle_each_iteration=True).map(
-            _augment, num_parallel_calls=tf.data.AUTOTUNE)
+            _augment, num_parallel_calls=tf.data.AUTOTUNE
+        )
     return ds.batch(batch).prefetch(tf.data.AUTOTUNE)
 
 

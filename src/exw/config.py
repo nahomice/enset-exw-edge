@@ -8,7 +8,9 @@ from pathlib import Path
 import yaml
 
 
-def load_config(path: str | Path = "configs/default.yaml", overrides: list[str] | None = None) -> dict:
+def load_config(
+    path: str | Path = "configs/default.yaml", overrides: list[str] | None = None
+) -> dict:
     p = Path(path)
     if not p.is_file():
         repo_root = Path(__file__).resolve().parents[2]
@@ -41,6 +43,11 @@ def with_overrides(cfg: dict, **flat) -> dict:
 
 def add_cli(parser):
     parser.add_argument("--config", default="configs/default.yaml")
-    parser.add_argument("--set", dest="overrides", action="append", default=[],
-                        help="override a config value, e.g. --set train.epochs=3")
+    parser.add_argument(
+        "--set",
+        dest="overrides",
+        action="append",
+        default=[],
+        help="override a config value, e.g. --set train.epochs=3",
+    )
     return parser

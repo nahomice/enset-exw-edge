@@ -5,6 +5,7 @@ Golden vectors:  <results>/fpga_export/vectors/tile_XX_L<k>.mem          (from s
 RTL dumps:       fpga/sim/out/tile_XX_L<k>.mem                           (written by the testbench, same format)
 Both are one 2-digit hex byte per line (signed int8, two's complement).
 """
+
 import argparse
 from pathlib import Path
 
@@ -37,7 +38,9 @@ for gfile in sorted(gold_dir.glob("tile_*_L*.mem")):
     diff = [i for i, (x, y) in enumerate(zip(g, r)) if x != y]
     if diff:
         i = diff[0]
-        print(f"MISMATCH {gfile.name}: {len(diff)} of {len(g)} values differ; first at index {i}: golden {g[i]} rtl {r[i]}")
+        print(
+            f"MISMATCH {gfile.name}: {len(diff)} of {len(g)} values differ; first at index {i}: golden {g[i]} rtl {r[i]}"
+        )
         bad += 1
 print("ALL LAYERS MATCH" if bad == 0 else f"{bad} file(s) differ")
 raise SystemExit(1 if bad else 0)

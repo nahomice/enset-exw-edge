@@ -25,7 +25,7 @@ from sklearn.metrics import roc_auc_score
 
 from exw.config import add_cli, load_config
 from exw.constants import N_CLASSES
-from exw.models import estimate_macs, list_models, model_summary_dict
+from exw.models import model_summary_dict
 
 SPLITS = ("train", "val", "test", "test_shift")
 
@@ -164,9 +164,9 @@ def train_and_eval_model(
     from exw.train import train_one
 
     out.mkdir(parents=True, exist_ok=True)
-    print(f"\n=======================================================")
+    print("\n=======================================================")
     print(f" TRAINING MODEL: {model_name.upper()} (seed={seed})")
-    print(f"=======================================================")
+    print("=======================================================")
 
     # 4. Train FP32
     info = train_one(cfg, data["train"], data["val"], seed, out, model_name=model_name)
@@ -260,7 +260,9 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=None, help="override number of epochs")
     ap.add_argument("--patience", type=int, default=None, help="override early stopping patience")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--golden-tiles", type=int, default=32, help="number of tiles for bit-exact test")
+    ap.add_argument(
+        "--golden-tiles", type=int, default=32, help="number of tiles for bit-exact test"
+    )
     ap.add_argument("--max-train", type=int, default=None, help="debug: limit training tiles")
     a = ap.parse_args()
     t0 = time.time()
@@ -282,11 +284,13 @@ def main() -> None:
         models_to_train = [m.strip().lower() for m in a.model.split(",") if m.strip()]
 
     print(f"[1] Models to train: {models_to_train}")
-    print(f"    Epochs: {cfg['train']['epochs']} | EarlyStopping patience: {cfg['train']['patience']}")
+    print(
+        f"    Epochs: {cfg['train']['epochs']} | EarlyStopping patience: {cfg['train']['patience']}"
+    )
     print(f"    Data dir: {root} | Base output dir: {base_out}")
 
     # 2. Load dataset
-    print(f"[2] Loading dataset...")
+    print("[2] Loading dataset...")
     data = {
         sp: load_tiles_npy(root, sp, a.max_train if sp == "train" else None, a.seed)
         for sp in SPLITS
@@ -294,7 +298,7 @@ def main() -> None:
     print(f"    Loaded {sum(len(d['y']) for d in data.values())} tiles across splits")
 
     # 3. Sanity checks
-    print(f"[3] Performing sanity checks...")
+    print("[3] Performing sanity checks...")
     check_data(data, cfg["tiles"]["size"])
 
     # Run training loop across models

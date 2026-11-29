@@ -23,6 +23,6 @@ def extract_tiles(img: np.ndarray, size: int, stride: int):
     tiles, coords = [], []
     for y in ys:
         for x in xs:
-            tiles.append(img[y:y + size, x:x + size])
+            tiles.append(img[y : y + size, x : x + size])
             coords.append((x, y))
     return np.stack(tiles), np.array(coords, dtype=np.int32), (len(ys), len(xs))

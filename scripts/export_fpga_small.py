@@ -1,6 +1,9 @@
 """Export FPGA golden test vectors for the tilecnn_small INT8 model."""
-import numpy as np
+
 from pathlib import Path
+
+import numpy as np
+
 from exw.export import export_hw
 
 tflite_path = Path("results/models_comparison/small/model_seed0_int8.tflite")

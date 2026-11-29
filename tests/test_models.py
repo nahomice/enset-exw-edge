@@ -5,7 +5,6 @@ import pytest
 
 from exw.models import (
     count_params,
-    estimate_macs,
     get_model,
     list_models,
     model_summary_dict,

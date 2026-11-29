@@ -19,6 +19,26 @@ wide-view photo --> overlapping 96x96 tiles (stride 48) --> INT8 tile CNN --> P(
 One INT8 `.tflite` file is the **golden model**: the phone runs it, the FPGA memory files are generated from it, and
 `exw.golden` reproduces it **bit for bit** in NumPy (checked by `pytest`).
 
+## Edge Architecture Family & Benchmark
+
+We provide a family of 6 depthwise-separable CNN edge architectures (`< 200k` parameter budget) targeting embedded microcontrollers, smartphones (TFLite INT8), and FPGAs (Cyclone V):
+
+| Model | Parameters | MFLOPs | INT8 Size | Test INT8 F1 | Shift F1 | Farm AUC | Latency (CPU) | Bit-Exact Golden |
+|---|---|---|---|---|---|---|---|---|
+| `tilecnn_nano` | 14,035 | 3.99 | 32.0 KB | 92.78% | 91.06% | 1.000 | 0.17 ms | PASS |
+| **`tilecnn_small`** (★) | **29,483** | **8.86** | **51.7 KB** | **94.16%** | **94.52%** | **0.983** | **0.18 ms** | **PASS** |
+| `tilecnn_base` | 49,827 | 12.69 | 75.6 KB | 92.61% | 77.89% | 1.000 | 0.20 ms | PASS |
+| `tilecnn_wide` | 107,379 | 26.12 | 140.4 KB | 94.95% | 77.70% | 0.992 | 0.29 ms | PASS |
+| `tilecnn_k5` (5×5 DW) | 53,667 | 14.90 | 79.1 KB | 94.11% | 90.77% | 0.950 | 0.26 ms | PASS |
+| `tilecnn_deep` (5 stages) | 70,539 | 11.69 | 102.2 KB | 92.75% | 84.24% | 1.000 | 0.20 ms | PASS |
+
+> **Recommendation**: `tilecnn_small` (29k params, ~52 KB) is the primary edge deployment target, maintaining the highest out-of-domain shift robustness (94.52% F1) with minimal latency and 12-layer bit-exact FPGA export.
+
+Train all architectures sequentially:
+```bash
+python scripts/train_npy.py --model all --epochs 25 --out results/models_comparison
+```
+
 ## Quick start (no GPU, no real data needed)
 
 ```bash

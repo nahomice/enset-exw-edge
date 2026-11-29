@@ -5,6 +5,7 @@ from exw.infer.heatmap import score_image
 
 class _BrightMeansExw:
     """Fake predictor (no TensorFlow): a tile is EXW-suspect when its mean brightness is high."""
+
     name = "fake"
 
     def logits(self, tiles_uint8):
@@ -16,7 +17,7 @@ class _BrightMeansExw:
 
 def test_risk_and_clusters_on_a_known_image():
     img = np.full((192, 192, 3), 20, np.uint8)
-    img[:, :96] = 200                                   # left half bright
+    img[:, :96] = 200  # left half bright
     res = score_image(_BrightMeansExw(), img, size=96, stride=48, tile_thr=0.5)
     assert res["shape"] == (3, 3)
     # tiles at x=0 are fully bright (flagged); x=48 is half bright (mean 110, not flagged); x=96 is dark

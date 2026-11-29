@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 """Step 1: synthetic scenes -> manifest (grouped splits) -> tile arrays. For REAL data use scripts/ingest_real.py."""
+
 import argparse
 
 from exw.config import add_cli, load_config

@@ -196,9 +196,7 @@ def get_model(
     canonical = name.lower().strip()
     if canonical in MODEL_REGISTRY:
         return MODEL_REGISTRY[canonical](size=size, n_classes=n_classes, **kwargs)
-    raise ValueError(
-        f"Unknown model architecture '{name}'. Available: {list_models()}"
-    )
+    raise ValueError(f"Unknown model architecture '{name}'. Available: {list_models()}")
 
 
 def count_params(model: tf.keras.Model) -> int:
@@ -237,7 +235,9 @@ def estimate_macs(model: tf.keras.Model, input_shape: tuple[int, int, int] = (96
             total_macs += macs
         elif isinstance(layer, tf.keras.layers.AveragePooling2D):
             p_h, p_w = (
-                layer.pool_size if isinstance(layer.pool_size, tuple) else (layer.pool_size, layer.pool_size)
+                layer.pool_size
+                if isinstance(layer.pool_size, tuple)
+                else (layer.pool_size, layer.pool_size)
             )
             c = in_shape[-1]
             total_macs += h_out * w_out * p_h * p_w * c

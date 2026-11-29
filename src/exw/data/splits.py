@@ -6,8 +6,13 @@ import numpy as np
 import pandas as pd
 
 
-def make_splits(manifest: pd.DataFrame, group_by: str = "site_id", fractions=(0.70, 0.15, 0.15),
-                seed: int = 42, holdout_styles=()) -> pd.DataFrame:
+def make_splits(
+    manifest: pd.DataFrame,
+    group_by: str = "site_id",
+    fractions=(0.70, 0.15, 0.15),
+    seed: int = 42,
+    holdout_styles=(),
+) -> pd.DataFrame:
     """Return a copy of ``manifest`` with a ``split`` column in {train, val, test, test_shift}.
 
     * all images of a group go to the same split (no leakage between neighbouring views);
@@ -17,8 +22,11 @@ def make_splits(manifest: pd.DataFrame, group_by: str = "site_id", fractions=(0.
     df = manifest.copy()
     rng = np.random.default_rng(seed)
     rank = {"healthy": 0, "other_condition": 1, "exw_suspect": 2}
-    g = df.groupby(group_by).agg(label=("farm_label", lambda s: max(s, key=rank.get)),
-                                 style=("style", "first")).reset_index()
+    g = (
+        df.groupby(group_by)
+        .agg(label=("farm_label", lambda s: max(s, key=rank.get)), style=("style", "first"))
+        .reset_index()
+    )
     assignment: dict = {}
     shift = g[g["style"].isin(list(holdout_styles))]
     for gid in shift[group_by]:

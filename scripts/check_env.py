@@ -1,11 +1,23 @@
 #!/usr/bin/env python
 """Print the versions that matter for reproducibility (paste the output into an experiment-log row)."""
+
 import importlib
 import platform
 import subprocess
 
 print("python", platform.python_version(), platform.platform())
-for name in ["numpy", "scipy", "pandas", "cv2", "PIL", "sklearn", "yaml", "tensorflow", "keras", "matplotlib"]:
+for name in [
+    "numpy",
+    "scipy",
+    "pandas",
+    "cv2",
+    "PIL",
+    "sklearn",
+    "yaml",
+    "tensorflow",
+    "keras",
+    "matplotlib",
+]:
     try:
         m = importlib.import_module(name)
         print(f"{name:12s}", getattr(m, "__version__", "?"))

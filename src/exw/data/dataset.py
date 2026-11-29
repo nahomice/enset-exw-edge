@@ -31,14 +31,24 @@ def build_split_tiles(cfg: dict, split: str, seed: int = 0, boxed_only: bool = T
     for _, row in df.iterrows():
         img = load_image(data_dir, row["path"])
         tiles, coords, _ = extract_tiles(img, tc["size"], tc["stride"])
-        lab = tile_labels(coords, ann[row["image_id"]]["boxes"], tc["size"], tc["box_frac"], tc["ignore_frac"])
+        lab = tile_labels(
+            coords, ann[row["image_id"]]["boxes"], tc["size"], tc["box_frac"], tc["ignore_frac"]
+        )
         keep = lab != IGNORE
-        X.append(tiles[keep]); y.append(lab[keep]); xy.append(coords[keep])
+        X.append(tiles[keep])
+        y.append(lab[keep])
+        xy.append(coords[keep])
         ids += [row["image_id"]] * int(keep.sum())
     if not X:
-        return dict(X=np.zeros((0, tc["size"], tc["size"], 3), np.uint8), y=np.zeros(0, np.int8),
-                    image_id=np.array([]), xy=np.zeros((0, 2), np.int32))
-    out = dict(X=np.concatenate(X), y=np.concatenate(y), image_id=np.array(ids), xy=np.concatenate(xy))
+        return dict(
+            X=np.zeros((0, tc["size"], tc["size"], 3), np.uint8),
+            y=np.zeros(0, np.int8),
+            image_id=np.array([]),
+            xy=np.zeros((0, 2), np.int32),
+        )
+    out = dict(
+        X=np.concatenate(X), y=np.concatenate(y), image_id=np.array(ids), xy=np.concatenate(xy)
+    )
     if split == "train" and tc.get("bg_keep_ratio"):
         out = _balance_background(out, tc["bg_keep_ratio"], seed)
     return out

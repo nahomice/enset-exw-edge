@@ -15,5 +15,10 @@ def time_per_tile(predictor, tiles: np.ndarray, warmup: int = 5, repeats: int = 
         predictor.logits(tiles)
         ts.append((time.perf_counter() - t0) / len(tiles))
     ts = np.array(ts) * 1e3
-    return dict(backend=predictor.name, ms_per_tile_median=float(np.median(ts)),
-                ms_per_tile_min=float(ts.min()), ms_per_tile_max=float(ts.max()), n_tiles=len(tiles))
+    return dict(
+        backend=predictor.name,
+        ms_per_tile_median=float(np.median(ts)),
+        ms_per_tile_min=float(ts.min()),
+        ms_per_tile_max=float(ts.max()),
+        n_tiles=len(tiles),
+    )

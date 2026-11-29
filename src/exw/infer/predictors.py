@@ -23,18 +23,24 @@ class KerasPredictor:
         if not len(tiles_uint8):
             return np.zeros((0, 3), np.float32)
         x = preprocess(tiles_uint8)
-        return np.concatenate([self.model(x[i:i + self.batch], training=False).numpy()
-                               for i in range(0, len(x), self.batch)])
+        return np.concatenate(
+            [
+                self.model(x[i : i + self.batch], training=False).numpy()
+                for i in range(0, len(x), self.batch)
+            ]
+        )
 
 
 class TflitePredictor:
     def __init__(self, tflite_bytes: bytes, reference_kernels: bool = False):
         from exw.quantize import make_interpreter
+
         self.it = make_interpreter(tflite_bytes, reference_kernels)
         self.name = "int8_tflite_ref" if reference_kernels else "int8_tflite"
 
     def logits(self, tiles_uint8: np.ndarray) -> np.ndarray:
         from exw.quantize import dequantize_output, run_int8
+
         return dequantize_output(self.it, run_int8(self.it, tiles_uint8))
 
 
@@ -43,6 +49,7 @@ class GoldenPredictor:
 
     def __init__(self, tflite_bytes: bytes):
         from exw.golden import GoldenModel
+
         self.g = GoldenModel(tflite_bytes)
 
     def logits(self, tiles_uint8: np.ndarray) -> np.ndarray:

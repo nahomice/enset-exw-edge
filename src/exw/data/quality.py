@@ -42,5 +42,11 @@ def find_near_duplicates(paths: list[str | Path], max_distance: int = 4) -> list
 
 def check_image(path: str | Path, min_blur: float = 30.0) -> dict:
     img = np.array(Image.open(path).convert("RGB"))
-    return dict(path=str(path), height=img.shape[0], width=img.shape[1],
-                blur=blur_score(img), blurred=blur_score(img) < min_blur, exposure_ok=exposure_ok(img))
+    return dict(
+        path=str(path),
+        height=img.shape[0],
+        width=img.shape[1],
+        blur=blur_score(img),
+        blurred=blur_score(img) < min_blur,
+        exposure_ok=exposure_ok(img),
+    )

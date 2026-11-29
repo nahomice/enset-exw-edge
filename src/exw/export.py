@@ -30,12 +30,19 @@ def _write(path: Path, lines: list[str]) -> None:
     path.write_text("\n".join(lines) + "\n")
 
 
-def export_hw(tflite_bytes: bytes, tiles_uint8: np.ndarray, out_dir: str | Path, n_vectors: int = 4) -> dict:
+def export_hw(
+    tflite_bytes: bytes, tiles_uint8: np.ndarray, out_dir: str | Path, n_vectors: int = 4
+) -> dict:
     out = Path(out_dir)
     (out / "vectors").mkdir(parents=True, exist_ok=True)
     g = GoldenModel(tflite_bytes)
-    spec = dict(input_scale=float(g.in_q[0]), input_zero_point=int(g.in_q[1]),
-                output_scale=float(g.out_q[0]), output_zero_point=int(g.out_q[1]), layers=[])
+    spec = dict(
+        input_scale=float(g.in_q[0]),
+        input_zero_point=int(g.in_q[1]),
+        output_scale=float(g.out_q[0]),
+        output_zero_point=int(g.out_q[1]),
+        layers=[],
+    )
     for k, L in enumerate(g.layers):
         entry = dict(index=k, op=L["op"])
         if "w" in L:
@@ -44,14 +51,28 @@ def export_hw(tflite_bytes: bytes, tiles_uint8: np.ndarray, out_dir: str | Path,
             _write(out / f"{name}_b.mem", _hex32(L["b"]))
             _write(out / f"{name}_mult.mem", _hex32(L["mult"]))
             _write(out / f"{name}_shift.mem", _hex32(L["shift"]))
-            entry.update(weight_shape=list(L["w"].shape), stride=L["stride"], input_zero_point=L["z_in"],
-                         output_zero_point=L["z_out"], clamp=[L["lo"], L["hi"]], files=name)
+            entry.update(
+                weight_shape=list(L["w"].shape),
+                stride=L["stride"],
+                input_zero_point=L["z_in"],
+                output_zero_point=L["z_out"],
+                clamp=[L["lo"], L["hi"]],
+                files=name,
+            )
         else:
-            entry.update({k2: (list(map(int, v)) if hasattr(v, "__len__") else v) for k2, v in L.items() if k2 != "op"})
+            entry.update(
+                {
+                    k2: (list(map(int, v)) if hasattr(v, "__len__") else v)
+                    for k2, v in L.items()
+                    if k2 != "op"
+                }
+            )
         spec["layers"].append(entry)
     (out / "model_spec.json").write_text(json.dumps(spec, indent=1))
     for i, t in enumerate(tiles_uint8[:n_vectors]):
-        q = np.clip(np.round((t.astype(np.float32) - 128.0) / 128.0 / g.in_q[0]) + g.in_q[1], -128, 127).astype(np.int8)
+        q = np.clip(
+            np.round((t.astype(np.float32) - 128.0) / 128.0 / g.in_q[0]) + g.in_q[1], -128, 127
+        ).astype(np.int8)
         logits, acts = g.forward_int8(q, return_all=True)
         _write(out / "vectors" / f"tile_{i:02d}_input.mem", _hex8(q))
         for k, a in enumerate(acts):

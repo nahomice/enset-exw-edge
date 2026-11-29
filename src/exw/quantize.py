@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import tensorflow as tf
 
-from exw.models.tilecnn import build_tilecnn, get_model, list_models, preprocess
+from exw.models.tilecnn import build_tilecnn, get_model, preprocess
 
 
 def _with_batch1(model: tf.keras.Model, model_name: str | None = None) -> tf.keras.Model:
@@ -53,14 +53,18 @@ def convert_int8(
     appended so that the input range is exactly [-1, 127/128]: input scale 1/128, zero point 0, i.e.
     the integer input is ``pixel - 128``.
     """
-    calib = np.concatenate([calib_tiles_uint8,
-                            np.zeros((1,) + calib_tiles_uint8.shape[1:], np.uint8),
-                            np.full((1,) + calib_tiles_uint8.shape[1:], 255, np.uint8)])
+    calib = np.concatenate(
+        [
+            calib_tiles_uint8,
+            np.zeros((1,) + calib_tiles_uint8.shape[1:], np.uint8),
+            np.full((1,) + calib_tiles_uint8.shape[1:], 255, np.uint8),
+        ]
+    )
     x = preprocess(calib)
 
     def rep():
         for i in range(len(x)):
-            yield [x[i:i + 1]]
+            yield [x[i : i + 1]]
 
     # fixed batch of 1 gives a clean graph (no dynamic-shape ops) for the phone and the FPGA flow
     model = _with_batch1(model, model_name=model_name)

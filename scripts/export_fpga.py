@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 """Step 4: export weights, requantization constants and golden test vectors for the FPGA project."""
+
 import argparse
 from pathlib import Path
 
@@ -14,5 +15,7 @@ cfg = load_config(a.config, a.overrides)
 seed = cfg["train"]["seeds"][0] if a.seed is None else a.seed
 res = Path(cfg["paths"]["results_dir"])
 test = load_tiles(f"{cfg['paths']['tiles_dir']}/test.npz")
-spec = export_hw((res / f"model_seed{seed}_int8.tflite").read_bytes(), test["X"], res / "fpga_export")
+spec = export_hw(
+    (res / f"model_seed{seed}_int8.tflite").read_bytes(), test["X"], res / "fpga_export"
+)
 print(f"exported {len(spec['layers'])} layers to {res / 'fpga_export'}")
