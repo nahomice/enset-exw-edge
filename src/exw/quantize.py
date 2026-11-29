@@ -14,16 +14,39 @@ from pathlib import Path
 import numpy as np
 import tensorflow as tf
 
-from exw.models.tilecnn import build_tilecnn, preprocess
+from exw.models.tilecnn import build_tilecnn, get_model, list_models, preprocess
 
 
-def _with_batch1(model: tf.keras.Model) -> tf.keras.Model:
+def _with_batch1(model: tf.keras.Model, model_name: str | None = None) -> tf.keras.Model:
+    if hasattr(model, "_build_kwargs"):
+        kw = dict(model._build_kwargs)
+        kw["batch_size"] = 1
+        m = build_tilecnn(**kw)
+        m.set_weights(model.get_weights())
+        return m
+
+    # Infer from model_name or model.name
+    candidate = (model_name or getattr(model, "name", "")).lower()
+    for arch in ("nano", "small", "wide", "k5", "deep", "base"):
+        if arch in candidate:
+            m = get_model(arch, size=model.input_shape[1], batch_size=1)
+            try:
+                m.set_weights(model.get_weights())
+                return m
+            except Exception:
+                pass
+
     m = build_tilecnn(model.input_shape[1], 1.0, model.output_shape[-1], batch_size=1)
     m.set_weights(model.get_weights())
     return m
 
 
-def convert_int8(model: tf.keras.Model, calib_tiles_uint8: np.ndarray, out_path: str | Path) -> bytes:
+def convert_int8(
+    model: tf.keras.Model,
+    calib_tiles_uint8: np.ndarray,
+    out_path: str | Path,
+    model_name: str | None = None,
+) -> bytes:
     """Convert a Keras model to full-integer INT8 TFLite.
 
     ``calib_tiles_uint8`` must come from the TRAIN split only. An all-black and an all-white tile are
@@ -40,7 +63,7 @@ def convert_int8(model: tf.keras.Model, calib_tiles_uint8: np.ndarray, out_path:
             yield [x[i:i + 1]]
 
     # fixed batch of 1 gives a clean graph (no dynamic-shape ops) for the phone and the FPGA flow
-    model = _with_batch1(model)
+    model = _with_batch1(model, model_name=model_name)
     tmp = tempfile.mkdtemp()
     try:
         model.export(tmp, format="tf_saved_model", verbose=False)

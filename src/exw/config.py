@@ -9,7 +9,13 @@ import yaml
 
 
 def load_config(path: str | Path = "configs/default.yaml", overrides: list[str] | None = None) -> dict:
-    with open(path) as f:
+    p = Path(path)
+    if not p.is_file():
+        repo_root = Path(__file__).resolve().parents[2]
+        candidate = repo_root / path
+        if candidate.is_file():
+            p = candidate
+    with open(p) as f:
         cfg = yaml.safe_load(f)
     for item in overrides or []:
         key, _, raw = item.partition("=")

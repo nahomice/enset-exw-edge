@@ -1,4 +1,10 @@
+import os
+import tempfile
 import pytest
+
+os.environ["KERAS_HOME"] = os.path.join(tempfile.gettempdir(), "keras")
+os.environ["MPLCONFIGDIR"] = os.path.join(tempfile.gettempdir(), "mpl")
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
 
 from exw.config import load_config, with_overrides
 

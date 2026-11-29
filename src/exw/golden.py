@@ -137,12 +137,13 @@ class GoldenModel:
     # -- layers ---------------------------------------------------------------------------------------
     def _conv(self, x, L):
         x = x.astype(np.int64) - L["z_in"]
-        win = _windows(x, 3 if L["w"].shape[1] == 3 else 1, L["stride"]) if L["op"] != "CONV_2D" or L["w"].shape[1] > 1 \
+        k = L["w"].shape[1] if L["w"].ndim > 1 else 1
+        win = _windows(x, k, L["stride"]) if (L["op"] != "CONV_2D" or k > 1) \
             else x[::L["stride"], ::L["stride"], :, None, None].transpose(0, 1, 2, 3, 4)
         if L["op"] == "DEPTHWISE_CONV_2D":
             w = L["w"][0]                                       # (k, k, C)
             acc = np.einsum("hwcij,ijc->hwc", win, w)
-        elif L["w"].shape[1] == 1:                              # 1x1 conv
+        elif k == 1:                                            # 1x1 conv
             acc = np.einsum("hwc,oc->hwo", x[::L["stride"], ::L["stride"]], L["w"][:, 0, 0, :])
         else:                                                   # k x k conv, w: (O, k, k, I)
             acc = np.einsum("hwcij,oijc->hwo", win, L["w"])
