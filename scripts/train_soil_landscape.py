@@ -11,6 +11,10 @@ Key improvements over scripts/train_hybrid.py:
      symptoms rather than surrounding earth.
   4. Adds dedicated Distractor Stress Tests (`ext_soil_test`, `landscape_test`) reporting exact
      False Positive Rates alongside Real Leaf Accuracy / AUC and bit-exact GoldenModel parity.
+  5. Gen-5 real-backdrop hardening: optional real outdoor horizon/pasture/forest photos
+     (`--backdrop-dir`, split 70/15/15 by file -> HEALTHY) plus a fully held-out wide-view
+     healthy Enset farm set (`--farm-wide-dir`, eval only, never trained on) to measure the
+     far-hillside false-alarm rate that synthetic hills cannot capture.
 """
 
 from __future__ import annotations
@@ -49,6 +53,57 @@ except ImportError:
 VALID_IMG_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 
+def empty_tiles(tile_size: int) -> dict:
+    return dict(
+        X=np.zeros((0, tile_size, tile_size, 3), np.uint8),
+        y=np.zeros((0,), np.int64),
+        image_id=np.zeros((0,), dtype="<U1"),
+    )
+
+
+def list_image_files(root: Path) -> list[Path]:
+    if not root.exists():
+        return []
+    return sorted(
+        f for f in root.rglob("*") if f.is_file() and f.suffix.lower() in VALID_IMG_EXTS
+    )
+
+
+def split_backdrop_files(
+    backdrop_root: Path, seed: int = 42
+) -> dict[str, list[tuple[Path, int]]]:
+    """Split real landscape/horizon photos 70/15/15 by file, all labelled HEALTHY.
+
+    Images are grouped by their immediate parent folder (Pasture, Hills, Forest, Sky, ...),
+    so each category is stratified independently. Missing/empty root -> empty splits.
+    """
+    rng = np.random.default_rng(seed)
+    splits: dict[str, list[tuple[Path, int]]] = {"train": [], "val": [], "test": []}
+    if not backdrop_root.exists():
+        return splits
+
+    by_category: dict[Path, list[Path]] = {}
+    for f in list_image_files(backdrop_root):
+        by_category.setdefault(f.parent, []).append(f)
+
+    for category in sorted(by_category, key=str):
+        files = by_category[category]
+        idx = np.arange(len(files))
+        rng.shuffle(idx)
+        n = len(files)
+        n_val = max(1, round(n * 0.15))
+        n_test = max(1, round(n * 0.15))
+        n_train = max(0, n - n_val - n_test)
+        for i in idx[:n_train]:
+            splits["train"].append((files[i], HEALTHY))
+        for i in idx[n_train : n_train + n_val]:
+            splits["val"].append((files[i], HEALTHY))
+        for i in idx[n_train + n_val :]:
+            splits["test"].append((files[i], HEALTHY))
+
+    return splits
+
+
 def split_soil_files(soil_root: Path, seed: int = 42) -> dict[str, list[tuple[Path, int]]]:
     """Stratified 70/15/15 split by source file across all 8 soil categories."""
     rng = np.random.default_rng(seed)
@@ -85,8 +140,11 @@ def extract_soil_tiles(
     tile_size: int = 96,
     is_train: bool = True,
     seed: int = 42,
+    prefix: str = "soil",
 ) -> dict:
-    """Extract multi-scale surface tiles from soil images without stretching edge props."""
+    """Extract multi-scale surface tiles from soil/backdrop images without stretching edges."""
+    if not items:
+        return empty_tiles(tile_size)
     rng = np.random.default_rng(seed)
     xs, ys, ids = [], [], []
 
@@ -101,7 +159,7 @@ def extract_soil_tiles(
                 )
                 xs.append(full)
                 ys.append(label)
-                ids.append(f"soil_{path.parent.name}_{path.stem}")
+                ids.append(f"{prefix}_{path.parent.name}_{path.stem}")
 
                 if is_train and min(w, h) >= 120:
                     # Center 65% crop avoids borders/pots often appearing at the outer frame
@@ -113,7 +171,7 @@ def extract_soil_tiles(
                     )
                     xs.append(np.asarray(sub, np.uint8))
                     ys.append(label)
-                    ids.append(f"soil_{path.parent.name}_{path.stem}")
+                    ids.append(f"{prefix}_{path.parent.name}_{path.stem}")
         except Exception:
             continue
 
@@ -445,14 +503,19 @@ def train_model(
     summary = model_summary_dict(model)
     report = dict(model_name=model_name, seed=seed, summary=summary, train=info, tile={})
 
-    eval_splits = (
+    eval_splits = [
         "ext_leaf_test",
         "ext_soil_test",
         "landscape_test",
         "senescence_test",
         "syn_test",
         "syn_shift",
-    )
+    ]
+    eval_splits += [
+        sp
+        for sp in ("real_landscape_test", "real_farm_test")
+        if sp in data and len(data[sp]["y"]) > 0
+    ]
     for sp in eval_splits:
         report["tile"][sp] = tile_eval({"fp32": fp32}, data[sp])
 
@@ -480,12 +543,17 @@ def train_model(
         report["tile"][sp].update(tile_eval({"int8": int8_ref}, data[sp]))
 
     # Compute exact False Positive Rates on pure distractor test sets (predicted as EXW)
-    soil_cm = np.array(report["tile"]["ext_soil_test"]["int8"]["confusion"])
-    soil_fpr_exw = float(soil_cm[HEALTHY, EXW] / max(soil_cm[HEALTHY].sum(), 1))
-    land_cm = np.array(report["tile"]["landscape_test"]["int8"]["confusion"])
-    land_fpr_exw = float(land_cm[HEALTHY, EXW] / max(land_cm[HEALTHY].sum(), 1))
-    sen_cm = np.array(report["tile"]["senescence_test"]["int8"]["confusion"])
-    sen_fpr_exw = float(sen_cm[HEALTHY, EXW] / max(sen_cm[HEALTHY].sum(), 1))
+    def distractor_fpr(split: str) -> float | None:
+        if split not in report["tile"]:
+            return None
+        cm = np.array(report["tile"][split]["int8"]["confusion"])
+        return float(cm[HEALTHY, EXW] / max(cm[HEALTHY].sum(), 1))
+
+    soil_fpr_exw = distractor_fpr("ext_soil_test")
+    land_fpr_exw = distractor_fpr("landscape_test")
+    sen_fpr_exw = distractor_fpr("senescence_test")
+    real_land_fpr_exw = distractor_fpr("real_landscape_test")
+    real_farm_fpr_exw = distractor_fpr("real_farm_test")
 
     # Latency benchmark
     sub_lat = data["ext_leaf_test"]["X"][:50]
@@ -502,17 +570,29 @@ def train_model(
         soil_exw_false_positive_rate=round(soil_fpr_exw * 100, 2),
         landscape_exw_false_positive_rate=round(land_fpr_exw * 100, 2),
         senescence_exw_false_positive_rate=round(sen_fpr_exw * 100, 2),
+        real_landscape_exw_false_positive_rate=(
+            None if real_land_fpr_exw is None else round(real_land_fpr_exw * 100, 2)
+        ),
+        real_farm_exw_false_positive_rate=(
+            None if real_farm_fpr_exw is None else round(real_farm_fpr_exw * 100, 2)
+        ),
     )
     save_json(report, out / "report.json")
 
     leaf_acc = report["tile"]["ext_leaf_test"]["int8"]["accuracy"] * 100
     leaf_auc = report["tile"]["ext_leaf_test"]["int8"]["exw_auc"]
     syn_f1 = report["tile"]["syn_test"]["int8"]["macro_f1"] * 100
+    real_fp = ""
+    if real_land_fpr_exw is not None:
+        real_fp += f" | RealLandFP={real_land_fpr_exw * 100:.2f}%"
+    if real_farm_fpr_exw is not None:
+        real_fp += f" | FarmFP={real_farm_fpr_exw * 100:.2f}%"
     print(
         f"  [{model_name}] {train_sec}s ({info['epochs_run']} ep) | "
         f"LeafAcc={leaf_acc:.2f}% LeafAUC={leaf_auc:.3f} | "
         f"SoilFP={soil_fpr_exw * 100:.2f}% | LandFP={land_fpr_exw * 100:.2f}% | "
-        f"SenFP={sen_fpr_exw * 100:.2f}% | SynF1={syn_f1:.2f}% | Golden={'PASS' if exact else 'FAIL'}"
+        f"SenFP={sen_fpr_exw * 100:.2f}%{real_fp} | SynF1={syn_f1:.2f}% | "
+        f"Golden={'PASS' if exact else 'FAIL'}"
     )
     return report
 
@@ -521,6 +601,12 @@ def main() -> None:
     ap = add_cli(argparse.ArgumentParser(description=__doc__))
     ap.add_argument("--ext-dir", default="data/external")
     ap.add_argument("--soil-dir", default="data/external/landscapes/Soil types")
+    ap.add_argument(
+        "--backdrop-dir", default="data/external/landscapes/Real backdrops"
+    )
+    ap.add_argument(
+        "--farm-wide-dir", default="data/external/landscapes/Wide farm test"
+    )
     ap.add_argument("--syn-dir", default="data/data_npy")
     ap.add_argument("--out", default="results/soil_landscape_models")
     ap.add_argument("--model", default="k5,small")
@@ -532,28 +618,42 @@ def main() -> None:
 
     cfg = load_config(a.config, a.overrides)
     tile_size = cfg["tiles"]["size"]
-    ext_dir, soil_dir, syn_dir, base_out = (
+    ext_dir, soil_dir, backdrop_dir, farm_wide_dir, syn_dir, base_out = (
         Path(a.ext_dir),
         Path(a.soil_dir),
+        Path(a.backdrop_dir),
+        Path(a.farm_wide_dir),
         Path(a.syn_dir),
         Path(a.out),
     )
     base_out.mkdir(parents=True, exist_ok=True)
 
-    print("[1] Splitting external Enset leaves & Kaggle soil datasets (zero file leakage)...")
+    print("[1] Splitting external Enset leaves, soil & real backdrop datasets (zero leakage)...")
     leaf_splits = split_external_files(ext_dir, seed=a.seed)
     soil_splits = split_soil_files(soil_dir, seed=a.seed)
+    backdrop_splits = split_backdrop_files(backdrop_dir, seed=a.seed)
+    farm_files = [(p, HEALTHY) for p in list_image_files(farm_wide_dir)]
 
     # Leakage assertions
-    assert not ({p for p, _ in soil_splits["train"]} & {p for p, _ in soil_splits["test"]})
-    assert not ({p for p, _ in soil_splits["val"]} & {p for p, _ in soil_splits["test"]})
+    for name, splits in (("soil", soil_splits), ("backdrop", backdrop_splits)):
+        assert not ({p for p, _ in splits["train"]} & {p for p, _ in splits["test"]}), name
+        assert not ({p for p, _ in splits["val"]} & {p for p, _ in splits["test"]}), name
 
     print(
-        f"    Leaves -> train={len(leaf_splits['train'])}, val={len(leaf_splits['val'])}, test={len(leaf_splits['test'])}"
+        f"    Leaves   -> train={len(leaf_splits['train'])}, val={len(leaf_splits['val'])}, test={len(leaf_splits['test'])}"
     )
     print(
-        f"    Soil   -> train={len(soil_splits['train'])}, val={len(soil_splits['val'])}, test={len(soil_splits['test'])}"
+        f"    Soil     -> train={len(soil_splits['train'])}, val={len(soil_splits['val'])}, test={len(soil_splits['test'])}"
     )
+    print(
+        f"    Backdrop -> train={len(backdrop_splits['train'])}, val={len(backdrop_splits['val'])}, test={len(backdrop_splits['test'])}"
+    )
+    print(f"    FarmWide -> held-out test={len(farm_files)} (never trained on)")
+    if not backdrop_splits["train"]:
+        print(
+            f"    [warn] No real backdrop images under {backdrop_dir}; "
+            "Gen-5 will fall back to procedural landscape distractors."
+        )
 
     print("[2] Extracting tiles & synthesizing sky / mountain / dry-grass / composite tiles...")
     leaf_tr = extract_scale_matched_tiles(
@@ -569,6 +669,19 @@ def main() -> None:
     soil_tr = extract_soil_tiles(soil_splits["train"], tile_size, is_train=True, seed=a.seed)
     soil_va = extract_soil_tiles(soil_splits["val"], tile_size, is_train=False, seed=a.seed)
     soil_te = extract_soil_tiles(soil_splits["test"], tile_size, is_train=False, seed=a.seed)
+
+    backdrop_tr = extract_soil_tiles(
+        backdrop_splits["train"], tile_size, is_train=True, seed=a.seed, prefix="backdrop"
+    )
+    backdrop_va = extract_soil_tiles(
+        backdrop_splits["val"], tile_size, is_train=False, seed=a.seed, prefix="backdrop"
+    )
+    backdrop_te = extract_soil_tiles(
+        backdrop_splits["test"], tile_size, is_train=False, seed=a.seed, prefix="backdrop"
+    )
+    farm_te = extract_soil_tiles(
+        farm_files, tile_size, is_train=False, seed=a.seed, prefix="farmwide"
+    )
 
     # Procedural landscapes seeded deterministically per split (val/test use held-out RNG seeds)
     land_tr = make_landscape_distractors(
@@ -604,11 +717,18 @@ def main() -> None:
     )
 
     tr_all = merge_dicts(
-        merge_dicts(leaf_tr, soil_tr),
-        merge_dicts(land_tr, merge_dicts(sen_tr, merge_dicts(comp_tr, syn_tr))),
+        merge_dicts(
+            merge_dicts(leaf_tr, soil_tr),
+            merge_dicts(land_tr, merge_dicts(sen_tr, comp_tr)),
+        ),
+        merge_dicts(syn_tr, backdrop_tr),
     )
     va_all = merge_dicts(
-        merge_dicts(leaf_va, soil_va), merge_dicts(land_va, merge_dicts(sen_va, syn_va))
+        merge_dicts(
+            merge_dicts(leaf_va, soil_va),
+            merge_dicts(land_va, merge_dicts(sen_va, syn_va)),
+        ),
+        backdrop_va,
     )
 
     for name, d in [
@@ -618,6 +738,8 @@ def main() -> None:
         ("ext_soil_test", soil_te),
         ("landscape_test", land_te),
         ("senescence_test", sen_te),
+        ("real_landscape_test", backdrop_te),
+        ("real_farm_test", farm_te),
     ]:
         c = np.bincount(d["y"], minlength=N_CLASSES)
         print(
@@ -631,6 +753,8 @@ def main() -> None:
         "ext_soil_test": soil_te,
         "landscape_test": land_te,
         "senescence_test": sen_te,
+        "real_landscape_test": backdrop_te,
+        "real_farm_test": farm_te,
         "syn_test": syn_te,
         "syn_shift": syn_sh,
     }
@@ -650,6 +774,8 @@ def main() -> None:
                 "soil_exw_fpr_pct": rep["soil_exw_false_positive_rate"],
                 "landscape_exw_fpr_pct": rep["landscape_exw_false_positive_rate"],
                 "senescence_exw_fpr_pct": rep["senescence_exw_false_positive_rate"],
+                "real_landscape_exw_fpr_pct": rep["real_landscape_exw_false_positive_rate"],
+                "real_farm_exw_fpr_pct": rep["real_farm_exw_false_positive_rate"],
                 "syn_test_f1": round(rep["tile"]["syn_test"]["int8"]["macro_f1"] * 100, 2),
                 "latency_ms": rep["int8_latency_ms_per_tile"],
                 "bit_exact": rep["golden_bit_exact"],
