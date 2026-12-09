@@ -11,6 +11,8 @@ data/synthetic/
 data/real/
 data/processed/
 data/raw/*
+data/raw_review/
+data/raw_duplicates/
 data/interim/*
 data/external/*
 !data/raw/.gitkeep
