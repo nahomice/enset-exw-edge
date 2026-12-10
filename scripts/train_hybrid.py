@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Stage-1 Hybrid Training: External Enset Leaf Dataset + Synthetic Farm Context.
 
-Builds a leakage-free split over `data/external/{Bacterial-Wilt,Healthy}` (splitting
+Builds a leakage-free split over `data/external/{Bacterial-Wilt,Segatoka,Healthy}` (splitting
 by original image BEFORE scale-matched multi-crop generation), combines those real
 leaf tiles with synthetic context tiles (`other_condition` + `healthy_background` +
 synthetic `exw`), trains edge CNN architectures for a thorough epoch schedule with
@@ -31,7 +31,7 @@ from exw.models import get_model, list_models, model_summary_dict, preprocess
 def split_external_files(ext_dir: Path, seed: int = 42) -> dict[str, list[tuple[Path, int]]]:
     """Split external leaf images 70/15/15 by source file BEFORE generating crops."""
     rng = np.random.default_rng(seed)
-    class_dirs = [("Bacterial-Wilt", EXW), ("Healthy", HEALTHY)]
+    class_dirs = [("Bacterial-Wilt", EXW), ("Segatoka", OTHER), ("Healthy", HEALTHY)]
     splits: dict[str, list[tuple[Path, int]]] = {"train": [], "val": [], "test": []}
 
     for folder, label in class_dirs:
@@ -352,9 +352,11 @@ def main() -> None:
     ext_splits = split_external_files(ext_dir, seed=a.seed)
     for sp, items in ext_splits.items():
         n_exw = sum(1 for _, lab in items if lab == EXW)
+        n_ot = sum(1 for _, lab in items if lab == OTHER)
         n_hl = sum(1 for _, lab in items if lab == HEALTHY)
         print(
-            f"    external {sp:5s}: {len(items)} source images (Bacterial-Wilt={n_exw}, Healthy={n_hl})"
+            f"    external {sp:5s}: {len(items)} source images "
+            f"(Bacterial-Wilt={n_exw}, Segatoka={n_ot}, Healthy={n_hl})"
         )
 
     # Verify zero file overlap between splits
