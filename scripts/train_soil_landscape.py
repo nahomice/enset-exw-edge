@@ -31,6 +31,7 @@ from PIL import Image
 import exw  # noqa: F401
 from exw.config import add_cli, load_config
 from exw.constants import EXW, HEALTHY, N_CLASSES, OTHER
+from exw.data.guard import assert_not_real_test_path
 from exw.models import get_model, list_models, model_summary_dict, preprocess
 
 try:
@@ -626,6 +627,11 @@ def main() -> None:
         Path(a.syn_dir),
         Path(a.out),
     )
+    assert_not_real_test_path(ext_dir, role="soil-landscape training external dir")
+    assert_not_real_test_path(soil_dir, role="soil-landscape training soil dir")
+    assert_not_real_test_path(backdrop_dir, role="soil-landscape training backdrop dir")
+    assert_not_real_test_path(farm_wide_dir, role="soil-landscape eval-only wide-farm dir")
+    assert_not_real_test_path(syn_dir, role="soil-landscape training synthetic dir")
     base_out.mkdir(parents=True, exist_ok=True)
 
     print("[1] Splitting external Enset leaves, soil & real backdrop datasets (zero leakage)...")

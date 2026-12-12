@@ -9,6 +9,7 @@ import pandas as pd
 from PIL import Image
 
 from exw.constants import HEALTHY, IGNORE
+from exw.data.guard import assert_not_real_test_path
 from exw.data.labels import tile_labels
 from exw.data.manifest import load_annotations, load_manifest
 from exw.data.tiling import extract_tiles
@@ -21,6 +22,8 @@ def load_image(data_dir: str | Path, rel_path: str) -> np.ndarray:
 def build_split_tiles(cfg: dict, split: str, seed: int = 0, boxed_only: bool = True) -> dict:
     """Tiles + derived labels for one split. Images without boxes are skipped when ``boxed_only``."""
     data_dir = Path(cfg["paths"]["data_dir"])
+    if split in {"train", "val"}:
+        assert_not_real_test_path(data_dir, role=f"{split} data_dir")
     tc = cfg["tiles"]
     df = load_manifest(data_dir)
     ann = load_annotations(data_dir)
@@ -86,6 +89,7 @@ def build_all(cfg: dict, seed: int = 0) -> pd.DataFrame:
     """Write tiles for train/val/test/test_shift and return a summary table."""
     rows = []
     tiles_dir = Path(cfg["paths"]["tiles_dir"])
+    assert_not_real_test_path(tiles_dir, role="tiles output")
     for split in ["train", "val", "test", "test_shift"]:
         d = build_split_tiles(cfg, split, seed=seed)
         save_tiles(d, tiles_dir / f"{split}.npz")

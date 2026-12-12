@@ -8,6 +8,19 @@
 | 2 | real EXW and other-condition photos from EAA / partners (expert-confirmed) | positives |
 | 3 | coarse boxes on Tier-2 images | tile labels |
 
+## Final real test set (`data/raw/real_enset_test/`)
+`originals/` holds the 22 wide-view photos reserved for the final report. This folder is
+**test-only**:
+- never used for training, validation, threshold/scale/augmentation selection, or early stopping;
+- originals are read-only (no resize, rotate, recompress, or edit);
+- hashes are recorded in `checksums.sha256` and checked by `python scripts/verify_test_set.py`;
+- `capture_log.csv`, `labels.csv`, and `boxes.json` are filled only from supplied facts/EXIF;
+  labels and boxes stay empty until an expert provides them;
+- results are reported once at the end and logged in `docs/EXPERIMENT_LOG.md`.
+
+Training and tuning entry points call `exw.data.guard.assert_not_real_test_path`, which
+rejects any path inside this folder.
+
 ## Capture (field edge, no drone required)
 - Stand at the field edge, phone held at chest height, several plants in view, **whole plants, not leaf close-ups**.
 - 3-5 views per farm from slightly different positions; note site, farm, date, weather; keep original JPEGs.

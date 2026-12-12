@@ -5,12 +5,14 @@ import argparse
 
 from exw.config import add_cli, load_config
 from exw.data.dataset import load_tiles
+from exw.data.guard import assert_not_real_test_path
 from exw.train import train_one
 
 ap = add_cli(argparse.ArgumentParser())
 a = ap.parse_args()
 cfg = load_config(a.config, a.overrides)
 tiles = cfg["paths"]["tiles_dir"]
+assert_not_real_test_path(tiles, role="train/val tiles_dir")
 tr, va = load_tiles(f"{tiles}/train.npz"), load_tiles(f"{tiles}/val.npz")
 for seed in cfg["train"]["seeds"]:
     info = train_one(cfg, tr, va, seed, cfg["paths"]["results_dir"])

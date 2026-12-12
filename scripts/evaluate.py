@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from exw.config import add_cli, load_config
 from exw.data.dataset import load_image, load_tiles
+from exw.data.guard import assert_not_real_test_path
 from exw.data.manifest import load_manifest
 from exw.eval.benchmark import time_per_tile
 from exw.infer.heatmap import overlay, score_image
@@ -29,6 +30,8 @@ cfg = load_config(a.config, a.overrides)
 seed = cfg["train"]["seeds"][0] if a.seed is None else a.seed
 res = Path(cfg["paths"]["results_dir"])
 tiles = cfg["paths"]["tiles_dir"]
+assert_not_real_test_path(tiles, role="evaluation train/val tiles_dir")
+assert_not_real_test_path(cfg["paths"]["data_dir"], role="evaluation val data_dir")
 tr = load_tiles(f"{tiles}/train.npz")
 test, shift = load_tiles(f"{tiles}/test.npz"), load_tiles(f"{tiles}/test_shift.npz")
 

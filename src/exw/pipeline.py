@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from exw.data.dataset import build_all, load_image
+from exw.data.guard import assert_not_real_test_path
 from exw.data.manifest import build_synthetic_manifest, load_manifest
 from exw.eval.metrics import choose_threshold, exw_tile_auc, farm_metrics, tile_metrics
 from exw.eval.stats import grouped_bootstrap
@@ -61,6 +62,7 @@ def farm_scores(predictor, cfg: dict, split: str) -> pd.DataFrame:
 
 def farm_eval(predictor, cfg: dict, splits=("val", "test", "test_shift")) -> dict:
     """Choose the risk threshold on VAL only, then report on the other splits with farm-bootstrap CIs."""
+    assert_not_real_test_path(cfg["paths"]["data_dir"], role="farm_eval val/test data_dir")
     sc = {s: farm_scores(predictor, cfg, s) for s in splits}
     thr = choose_threshold(sc["val"]["risk"].values, sc["val"]["y_exw"].values)
     out = dict(threshold=thr)

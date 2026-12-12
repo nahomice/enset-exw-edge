@@ -25,6 +25,7 @@ from sklearn.metrics import roc_auc_score
 import exw  # noqa: F401 -- configures KERAS_HOME / MPLCONFIGDIR before TF import
 from exw.config import add_cli, load_config
 from exw.constants import EXW, HEALTHY, N_CLASSES, OTHER
+from exw.data.guard import assert_not_real_test_path
 from exw.models import get_model, list_models, model_summary_dict, preprocess
 
 
@@ -346,6 +347,8 @@ def main() -> None:
     cfg = load_config(a.config, a.overrides)
     tile_size = cfg["tiles"]["size"]
     ext_dir, syn_dir, base_out = Path(a.ext_dir), Path(a.syn_dir), Path(a.out)
+    assert_not_real_test_path(ext_dir, role="hybrid training external dir")
+    assert_not_real_test_path(syn_dir, role="hybrid training synthetic dir")
     base_out.mkdir(parents=True, exist_ok=True)
 
     print("[1] Splitting external leaf images strictly before cropping/resizing...")

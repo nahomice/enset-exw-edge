@@ -25,6 +25,7 @@ from sklearn.metrics import roc_auc_score
 
 from exw.config import add_cli, load_config
 from exw.constants import N_CLASSES
+from exw.data.guard import assert_not_real_test_path
 from exw.models import model_summary_dict
 
 SPLITS = ("train", "val", "test", "test_shift")
@@ -275,6 +276,7 @@ def main() -> None:
         cfg["train"]["patience"] = a.patience
 
     root, base_out = Path(a.data_dir), Path(a.out)
+    assert_not_real_test_path(root, role="train/val data_dir")
     base_out.mkdir(parents=True, exist_ok=True)
 
     # Determine models to train

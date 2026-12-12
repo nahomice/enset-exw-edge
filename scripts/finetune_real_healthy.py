@@ -38,6 +38,7 @@ from scipy import ndimage
 import exw  # noqa: F401 -- configures KERAS_HOME / MPLCONFIGDIR before TF import
 from exw.config import add_cli, load_config
 from exw.constants import EXW, HEALTHY, N_CLASSES, OTHER
+from exw.data.guard import assert_not_real_test_path
 from exw.data.tiling import extract_tiles
 from exw.infer.predictors import GoldenPredictor, KerasPredictor, TflitePredictor, probs
 from exw.pipeline import calibration_tiles, save_json, tile_eval
@@ -239,6 +240,7 @@ def finetune(args, cfg: dict) -> dict:
     import tensorflow as tf
 
     image_path = resolve_image(Path(args.image))
+    assert_not_real_test_path(image_path, role="fine-tune train/val image")
     tile_size = cfg["tiles"]["size"]
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -256,6 +258,7 @@ def finetune(args, cfg: dict) -> dict:
     )
 
     print(f"[2] Sampling class-balanced synthetic replay from {args.syn_dir}")
+    assert_not_real_test_path(Path(args.syn_dir), role="fine-tune train/val synthetic dir")
     syn_tr = sample_synthetic(
         Path(args.syn_dir),
         "train",
@@ -272,6 +275,7 @@ def finetune(args, cfg: dict) -> dict:
     replay = [real_tr, syn_tr]
     va_parts = [real_va, syn_va]
     ext_dir = Path(args.ext_dir)
+    assert_not_real_test_path(ext_dir, role="fine-tune train/val external dir")
     if not args.skip_external and (ext_dir / "Bacterial-Wilt").is_dir():
         print("[2b] Sampling real external leaf anchors (EXW + healthy)")
         try:
@@ -426,6 +430,7 @@ def finetune(args, cfg: dict) -> dict:
     # External held-out real leaves (to confirm EXW vs healthy discrimination is kept)
     ext_metrics = None
     ext_dir = Path(args.ext_dir)
+    assert_not_real_test_path(ext_dir, role="fine-tune external eval dir")
     if not args.skip_external and (ext_dir / "Bacterial-Wilt").is_dir():
         print("[9] Evaluating on held-out external real leaf test split")
         try:
@@ -444,6 +449,7 @@ def finetune(args, cfg: dict) -> dict:
 
     # sample1 regression check (never used for training)
     s1_path = Path(args.sample1)
+    assert_not_real_test_path(s1_path, role="fine-tune regression-check image")
     sample1 = None
     if s1_path.exists():
         print(f"[10] Regression check on {s1_path}")

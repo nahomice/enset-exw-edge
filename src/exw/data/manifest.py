@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from exw.data.guard import assert_not_real_test_path
 from exw.data.splits import make_splits
 from exw.data.synthetic import generate_dataset
 
@@ -17,6 +18,7 @@ ANNOTATIONS = "annotations.json"
 def build_synthetic_manifest(cfg: dict, seed: int | None = None) -> pd.DataFrame:
     """Generate scenes and write ``manifest.csv`` with grouped splits."""
     data_dir = Path(cfg["paths"]["data_dir"])
+    assert_not_real_test_path(data_dir, role="synthetic data_dir")
     seed = cfg["seed"] if seed is None else seed
     raw = generate_dataset(cfg, data_dir, seed=seed)
     df = make_splits(
