@@ -152,3 +152,50 @@ Golden matched reference on all 158,952 tile evaluations. Optimized differences 
 2 LSB for F04 (4) and F12 (3). F05 banana macro-F1 fell 2.65 pp on quantization.
 Conclusion: A1 improved leaf AUC; A2 reduced exploratory alerts at a cost to shift recall;
 A3 did not demonstrate a shift-recall gain over A2. Budget exhausted.
+
+### Sample1 visual demo — 2026-12-20
+
+**internal ablation, no claim of lifetime independence**
+
+`python scripts/demo_sample1_a2.py`, base e52c645 + local files. Excluded web_demo
+raw:103; frozen A2 F07–09, seeds 0/1/2, primary synthetic-validation cutoffs.
+`results/real_samples/sample1_a2.json` and `.png`: FP32 flagged 129/179/93 tiles;
+reference INT8 and golden flagged 128/178/93 of 266, with identical integer logits.
+All three requested inspection. Broad hillside responses; no ground truth or AUC
+from this image. Visualization only; no fitting, tuning or model selection.
+
+### V01 — automated visual review, preregistered 2026-12-20
+
+**internal ablation, no claim of lifetime independence**
+
+Question: can a desktop localizer place useful inspection marks on visible leaf cues?
+Base fab5f1a plus local files. One ExtraTrees fit, seed 42, `configs/experiments/visual_review.yaml`.
+Train on 96 rendered scenes with verified F07 training soil textures. Independent procedural
+validation (24 scenes) for pixel F0.5 cutoffs, then 48 held-out procedural scenes. One in four
+scenes is background-only. Score mask IoU and marker-center hits by cue, background-only
+marks and 95% scene-bootstrap intervals. Generated appearance masks are not EXW labels.
+Freeze before demo. Keep A2 F07–F09 scores and synthetic-val cutoffs independent of marks.
+Exclude sample1, sample2, SWEB and locked data from development. No field accuracy claim.
+Repo Python: `scripts/visual_review.py fit`, then `scripts/visual_review.py review --image data/raw/sample1.png`.
+
+### V01 outcomes — 2026-12-20
+
+**internal ablation, no claim of lifetime independence**
+
+One desktop ExtraTrees fit. `results/visual_review_v1/frozen.json` records seed 42,
+code hashes, model SHA-256 and cutoffs. See `scenes.json` for generated-scene hashes
+and the F07 training soil parents. No real plants were annotated for training.
+`holdout.json`: 48 independent procedural scenes, 2,000 scene-bootstrap draws.
+
+| Appearance | Pixel IoU | Marker on matching mask [95% CI] | Scenes with correct mark / positive scenes |
+|---|---:|---|---:|
+| Patchy margin | .292 | 21/31 [.500, .829] | 21/24 |
+| Broad discoloration | .478 | 19/23 [.667, .960] | 19/21 |
+| Green reference | .812 | 14/31 [.276, .636] | 14/36 |
+
+Of 12 background-only scenes, 7 had any marker; 2 had a discoloration marker.
+Excluded web_demo raw:103 (`reviews/9f11188c7e0f2d37/review.json`): one upright green
+marker; both discoloration callouts missed. `scripts/visual_evidence.py` displays all
+saved cue pixels before marker selection. The independent A2 FP32, INT8 and golden
+decisions requested inspection for F07–F09; zero reference/golden logit mismatches.
+Conclusion: partial visual localization on the demo; field localization accuracy unknown.

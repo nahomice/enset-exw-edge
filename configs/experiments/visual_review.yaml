@@ -1,0 +1,11 @@
+# V01: proposed desktop experiment. These are rendering/inspection parameters, not field measurements.
+seed: 42
+scenes: {train: 96, val: 24, holdout: 48}
+width: 448
+height: 320
+trees: 48
+max_depth: 18
+min_samples_leaf: 4
+pixels_per_class: 400
+min_area_fraction: 0.0004
+bootstrap_draws: 2000
