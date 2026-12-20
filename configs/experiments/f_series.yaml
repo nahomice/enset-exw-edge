@@ -1,0 +1,24 @@
+notice: 'internal ablation, no claim of lifetime independence'
+control: configs/experiments/bakeoff.yaml
+split_seed: 42
+seeds: [0, 1, 2]
+arms: [A0, A1, A2, A3]
+bootstrap_seed: 217
+draws: 2000
+caps_percent: [1, 5]
+farm_min_sensitivity: 0.90
+phash_distance: 4
+leaf_holdout: 0.20
+group_holdout: 0.3333333333333333
+groupA_max_holdout_share: 0.5
+long_side: 960
+patch: 80
+leaf_folders: {Bacterial-Wilt: 0, Segatoka: 1, Healthy: 2}
+# Inferred collection only, not a determination of species or diagnosis.
+# Check against data/external/SOURCE.txt plus the filename conventions at preparation.
+leaf_patterns:
+  banana: '^2021[0-9]{4}_[0-9]{6}([_-][0-9]+)?$'
+  enset: '^[0-9]+-[0-9]+-[0-9]+$'
+source_caps:
+  banana: [814, 320, 154]
+  enset: [500, 0, 499]

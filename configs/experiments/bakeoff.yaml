@@ -1,0 +1,29 @@
+# One run per recipe/seed pair, including the control. No search over architectures.
+base: configs/default.yaml
+screen_seed: 42
+confirmation_seeds: [0, 1, 2]
+data_seed: 20261220
+bootstrap_seed: 217
+bootstrap_draws: 2000
+validation:
+  # Independent site/farm per view, cycling exw/other/exw/healthy and styles 0/1/2.
+  scenes_per_domain: 24
+  shift_tile_cap: 1500
+  # Lower exposure with a cool white balance; applied once at the scene level.
+  shift_gamma: 1.20
+  shift_rgb: [0.82, 0.91, 1.08]
+defaults: {brightness: 0.06, contrast: 0.10, gain: 0.0, noise: 0.02, weight_power: 1.0, lr: 0.001, decay: 0.0}
+# Absolute half-widths of uniform jitter; noise is Gaussian SD in normalized units.
+# Mean-one weights proportional to inverse training class frequency ** weight_power.
+recipes:
+  control: {}
+  bright: {brightness: 0.16}
+  contrast: {contrast: 0.25}
+  gain: {gain: 0.08}
+  mild: {brightness: 0.11, contrast: 0.17, gain: 0.04}
+  strong: {brightness: 0.16, contrast: 0.25, gain: 0.08}
+  sqrt: {weight_power: 0.5}
+  strong_sqrt: {brightness: 0.16, contrast: 0.25, gain: 0.08, weight_power: 0.5}
+  low_lr: {lr: 0.0005}
+  decay: {decay: 0.001}
+  strong_low_lr: {brightness: 0.16, contrast: 0.25, gain: 0.08, lr: 0.0005}
