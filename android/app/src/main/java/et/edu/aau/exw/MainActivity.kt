@@ -1,7 +1,6 @@
 package et.edu.aau.exw
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
@@ -31,18 +30,30 @@ class MainActivity : AppCompatActivity() {
     private fun analyze(uri: Uri) {
         val text = findViewById<TextView>(R.id.resultText)
         text.setText(R.string.analyzing)
+        val pick = findViewById<Button>(R.id.pickButton)
+        pick.isEnabled = false
         worker.execute {
-            val bmp = contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it) }
-                .copy(Bitmap.Config.ARGB_8888, false)
+            val scene = try {
+                PhotoDecoder.read(contentResolver, uri)
+            } catch (e: Exception) {
+                runOnUiThread {
+                    text.setText(R.string.photo_error)
+                    pick.isEnabled = true
+                }
+                return@execute
+            }
             val t0 = SystemClock.elapsedRealtime()
-            val grid = Tiler.grid(bmp.height, bmp.width, classifier.tileSize, 48)
+            val grid = Tiler.grid(scene.height, scene.width, SceneRgb.TILE, SceneRgb.STRIDE)
             val p = FloatArray(grid.rows * grid.cols)
             var k = 0
-            for (y in grid.ys) for (x in grid.xs) p[k++] = classifier.classify(bmp, x, y)[0]
+            for (y in grid.ys) for (x in grid.xs) p[k++] = classifier.classify(scene, x, y)[0]
             val res = RiskScorer.score(p, grid.rows, grid.cols)
+            val bmp = Bitmap.createBitmap(scene.pixels, scene.width, scene.height, Bitmap.Config.ARGB_8888)
             val overlay = HeatmapOverlay.render(bmp, grid, p)
             val ms = SystemClock.elapsedRealtime() - t0
             runOnUiThread {
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                pick.isEnabled = true
                 findViewById<ImageView>(R.id.imageView).setImageBitmap(overlay)
                 val verdict = getString(if (res.risk >= RISK_THRESHOLD) R.string.result_flagged else R.string.result_clear)
                 text.text = "$verdict\nrisk R=%.2f  clusters=%d  tiles=%d  %d ms".format(res.risk, res.clusters, p.size, ms)
@@ -51,7 +62,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        classifier.close(); worker.shutdown(); super.onDestroy()
+        worker.execute { classifier.close() }
+        worker.shutdown()
+        super.onDestroy()
     }
 
     companion object {
