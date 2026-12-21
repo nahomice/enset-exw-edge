@@ -1,11 +1,24 @@
+import groovy.json.JsonSlurper
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
 
+val modelFile = layout.projectDirectory.file("src/main/assets/model_int8.tflite")
+val modelManifest = rootProject.layout.projectDirectory.file("../fpga/sim/vectors/manifest.json")
+val exportHint = "Run scripts/export_hw_files.py --all from the repository root"
+check(modelFile.asFile.isFile && modelManifest.asFile.isFile) { exportHint }
+val modelHash = MessageDigest.getInstance("SHA-256")
+    .digest(providers.fileContents(modelFile).asBytes.get()).joinToString("") { "%02x".format(it) }
+val exported = JsonSlurper().parseText(providers.fileContents(modelManifest).asText.get()) as Map<*, *>
+check(exported["model_sha256"] == modelHash) { "FPGA/Android model mismatch. $exportHint" }
+
 android {
     namespace = "et.edu.aau.exw"
     compileSdk = 34
+    buildFeatures { buildConfig = true }
 
     defaultConfig {
         applicationId = "et.edu.aau.exw"
@@ -13,6 +26,7 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "MODEL_SHA256", "\"$modelHash\"")
     }
     buildTypes {
         release { isMinifyEnabled = false }

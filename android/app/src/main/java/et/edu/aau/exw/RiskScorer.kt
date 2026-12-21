@@ -2,12 +2,13 @@ package et.edu.aau.exw
 
 /** Farm risk score and cluster count, identical to `exw.infer.heatmap.score_image` (4-connected clusters). */
 object RiskScorer {
-    data class Result(val risk: Float, val clusters: Int, val flagged: BooleanArray, val rows: Int, val cols: Int)
+    data class Result(val risk: Double, val clusters: Int, val flagged: BooleanArray, val rows: Int, val cols: Int)
 
     /** `pExw` is the row-major grid of P(EXW-suspect) per tile. */
-    fun score(pExw: FloatArray, rows: Int, cols: Int, tileThr: Float = 0.5f): Result {
-        val flagged = BooleanArray(pExw.size) { pExw[it] >= tileThr }
-        val risk = flagged.count { it }.toFloat() / flagged.size
+    fun score(pExw: FloatArray, rows: Int, cols: Int, tileThr: Double = 0.5): Result {
+        require(rows > 0 && cols > 0 && rows * cols == pExw.size)
+        val flagged = BooleanArray(pExw.size) { pExw[it].toDouble() >= tileThr }
+        val risk = flagged.count { it }.toDouble() / flagged.size
         val seen = BooleanArray(flagged.size)
         var clusters = 0
         val stack = ArrayDeque<Int>()

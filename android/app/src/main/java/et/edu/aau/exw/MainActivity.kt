@@ -47,7 +47,8 @@ class MainActivity : AppCompatActivity() {
             val p = FloatArray(grid.rows * grid.cols)
             var k = 0
             for (y in grid.ys) for (x in grid.xs) p[k++] = classifier.classify(scene, x, y)[0]
-            val res = RiskScorer.score(p, grid.rows, grid.cols)
+            val profile = OperatingPoint.forModel(BuildConfig.MODEL_SHA256)
+            val res = profile?.let { RiskScorer.score(p, grid.rows, grid.cols, it.tile) }
             val bmp = Bitmap.createBitmap(scene.pixels, scene.width, scene.height, Bitmap.Config.ARGB_8888)
             val overlay = HeatmapOverlay.render(bmp, grid, p)
             val ms = SystemClock.elapsedRealtime() - t0
@@ -55,8 +56,12 @@ class MainActivity : AppCompatActivity() {
                 if (isDestroyed || isFinishing) return@runOnUiThread
                 pick.isEnabled = true
                 findViewById<ImageView>(R.id.imageView).setImageBitmap(overlay)
-                val verdict = getString(if (res.risk >= RISK_THRESHOLD) R.string.result_flagged else R.string.result_clear)
-                text.text = "$verdict\nrisk R=%.2f  clusters=%d  tiles=%d  %d ms".format(res.risk, res.clusters, p.size, ms)
+                text.text = if (profile == null || res == null) {
+                    getString(R.string.uncalibrated)
+                } else {
+                    val verdict = getString(if (profile.inspect(res.risk)) R.string.result_flagged else R.string.result_clear)
+                    "$verdict\nrisk R=%.2f  clusters=%d  tiles=%d  %d ms".format(res.risk, res.clusters, p.size, ms)
+                }
             }
         }
     }
@@ -67,8 +72,4 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    companion object {
-        /** Farm threshold tau: copy the value chosen on the VALIDATION split (report.json: farm_int8.threshold). */
-        const val RISK_THRESHOLD = 0.05f
-    }
 }
