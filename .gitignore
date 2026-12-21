@@ -28,8 +28,10 @@ results/*
 *.tflite
 *.npz
 *.mem
-# small golden test vectors for RTL simulation are the one exception
-!fpga/sim/vectors/*.mem
+# Regenerate S0 parameter memories and large activation dumps from the model.
+fpga/sim/vectors/manifest.json
+fpga/sim/out/*
+!fpga/sim/out/.gitkeep
 
 # ---- Quartus / ModelSim / Questa build products ----
 fpga/**/db/
