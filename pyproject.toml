@@ -28,6 +28,7 @@ dev = ["pytest", "ruff"]
 where = ["src"]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 testpaths = ["tests"]
 markers = ["tf: tests that need TensorFlow (skipped in light CI)"]
 
