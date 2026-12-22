@@ -21,6 +21,9 @@ val goldenAssets = tasks.register<Sync>("stageGoldenAssets") {
         include("inputs.bin", "logits.bin", "vectors.json")
     }
     from(modelManifest)
+    from(rootProject.file("../fpga/sim/out/phone_inputs")) {
+        include("bench_scenes.rgb", "bench_index.json")
+    }
     into(goldenDir)
     doLast {
         for (file in listOf("inputs.bin", "logits.bin", "vectors.json", "manifest.json")) {

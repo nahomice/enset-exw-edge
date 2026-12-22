@@ -1,5 +1,7 @@
 # Phone benchmark protocol (Samsung Galaxy A13, Android 12)
 
+See [D5](D5.md) for commands, timing scope and raw measurement records.
+
 Goal: latency and energy per tile and per wide-view image, measured identically every time.
 
 Setup (write the actual values into the log row)

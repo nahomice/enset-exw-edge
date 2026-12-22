@@ -20,15 +20,14 @@ android/
     src/main/assets/       put model_int8.tflite here (git-ignored)
     src/test/java/...      JUnit tests (grid parity with Python, clusters)
   benchmark/               protocol + log for latency and battery measurements
-  parity/                  Python/Android agreement check on real photos
+  parity/                  synthetic fixture checks and stage reports D1–D4
 ```
 
-## First steps
-1. Open `android/` in Android Studio (it creates the Gradle wrapper and offers version upgrades; the versions in the
-   Gradle files are a starting point I have not built).
-2. Copy the model: `results/<run>/model_seed0_int8.tflite` -> `app/src/main/assets/model_int8.tflite`.
-3. Run the JUnit tests (`TilerTest`), then run on the phone.
-4. Set `MainActivity.RISK_THRESHOLD` to the value chosen on the validation split (`report.json`, `farm_int8.threshold`).
-5. Benchmark with `benchmark/README.md`; check Python parity with `parity/README.md`.
-
-Status: **written but never compiled or run.** Expect small build fixes on first import.
+## Build and check
+1. From the repo root use repo Python to run `scripts/export_hw_files.py --all` and
+   `android/benchmark/make_inputs.py`. This stages the model, manifest and test fixtures.
+2. With the SDK configured, run `.\gradlew.bat assembleDebug assembleDebugAndroidTest test`
+   from `android/`. The build checks the model hash against the FPGA manifest.
+3. Follow [classifier parity](parity/D4.md) and [phone benchmarking](benchmark/D5.md).
+   `OperatingPoint.kt` binds synthetic-validation cutoffs to the model hash. Unknown
+   hashes show only the heatmap.
