@@ -1,6 +1,6 @@
 # S2 — TileCNN accelerator micro-architecture proposal (Gate G2)
 
-Status: **PROPOSAL — awaiting Gate G2 approval before writing `conv_engine.sv`.**
+Status: **APPROVED at Gate G2 (2026-12-24): Option A (`P = 8`, 1 shared double-buffered `requantize`, asymmetric ping-pong `36,864 B + 73,728 B`, compact `int8` shift ROM).**
 Target: Terasic DE1-SoC (`5CSEMA5F31C6`, Cyclone V SoC). Reference graph: S0 export
 `fpga/sim/vectors/manifest.json` (interim model `CB12`, SHA-256
 `00301c55fe280b3bff1d312dce54bc6dc30e356f0f159e4e4aa65b163638f3e6`).
