@@ -1,4 +1,5 @@
-/* fpga_regs.h -- control register map of the tile-CNN accelerator (PROPOSAL, finalise with the RTL).
+/* fpga_regs.h -- control register map of the tile-CNN accelerator.
+ * STATUS: UNTESTED ON HARDWARE (pending H5/H6 DE1-SoC bring-up at Gate G4).
  * Base address: lightweight HPS-to-FPGA bridge, 0xFF200000 on Cyclone V SoC (check the Platform Designer address map).
  * All registers are 32 bit. Keep in sync with fpga/docs/interface_spec.md. */
 #ifndef FPGA_REGS_H
