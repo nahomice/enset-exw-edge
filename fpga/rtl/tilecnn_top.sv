@@ -59,30 +59,12 @@ module tilecnn_top #(
   logic [P*DATA_W-1:0] bank_b [0:BANK_B_W-1];
   logic [P*DATA_W-1:0] bank_a_q, bank_b_q;
 
-  // Parameter ROMs (loaded from ROM_DIR; M10K-inferred synchronous 1-cycle reads)
-  logic signed [DATA_W-1:0] w_mem [0:P-1][0:6019];
-  logic signed [ACC_W-1:0]  b_mem [0:P-1][0:92];
+  // Parameter ROMs (loaded from ROM_DIR; 1D per-lane memories for Quartus M10K inference)
   logic signed [ACC_W-1:0]  m_mem [0:743];
   logic signed [DATA_W-1:0] s_mem [0:743];
   logic [31:0]              cfg_mem [0:11];
 
   initial begin
-    $readmemh({ROM_DIR, "/w_lane0.mem"}, w_mem[0]);
-    $readmemh({ROM_DIR, "/w_lane1.mem"}, w_mem[1]);
-    $readmemh({ROM_DIR, "/w_lane2.mem"}, w_mem[2]);
-    $readmemh({ROM_DIR, "/w_lane3.mem"}, w_mem[3]);
-    $readmemh({ROM_DIR, "/w_lane4.mem"}, w_mem[4]);
-    $readmemh({ROM_DIR, "/w_lane5.mem"}, w_mem[5]);
-    $readmemh({ROM_DIR, "/w_lane6.mem"}, w_mem[6]);
-    $readmemh({ROM_DIR, "/w_lane7.mem"}, w_mem[7]);
-    $readmemh({ROM_DIR, "/b_lane0.mem"}, b_mem[0]);
-    $readmemh({ROM_DIR, "/b_lane1.mem"}, b_mem[1]);
-    $readmemh({ROM_DIR, "/b_lane2.mem"}, b_mem[2]);
-    $readmemh({ROM_DIR, "/b_lane3.mem"}, b_mem[3]);
-    $readmemh({ROM_DIR, "/b_lane4.mem"}, b_mem[4]);
-    $readmemh({ROM_DIR, "/b_lane5.mem"}, b_mem[5]);
-    $readmemh({ROM_DIR, "/b_lane6.mem"}, b_mem[6]);
-    $readmemh({ROM_DIR, "/b_lane7.mem"}, b_mem[7]);
     $readmemh({ROM_DIR, "/mult.mem"}, m_mem);
     $readmemh({ROM_DIR, "/shift_i8.mem"}, s_mem);
     $readmemh({ROM_DIR, "/layer_cfg.mem"}, cfg_mem);
@@ -189,7 +171,23 @@ module tilecnn_top #(
     wr_b_data = ce_out_data;
   end
 
-  integer p_i;
+  genvar gp;
+  generate
+    for (gp = 0; gp < P; gp++) begin : gen_rom
+      localparam byte LANE_CH = 8'h30 + gp[7:0];
+      logic signed [DATA_W-1:0] w_rom [0:6019];
+      logic signed [ACC_W-1:0]  b_rom [0:92];
+      initial begin
+        $readmemh({ROM_DIR, "/w_lane", LANE_CH, ".mem"}, w_rom);
+        $readmemh({ROM_DIR, "/b_lane", LANE_CH, ".mem"}, b_rom);
+      end
+      always_ff @(posedge clk) begin
+        ce_w_rd_data[gp]    <= w_rom[ce_w_rd_addr];
+        ce_bias_rd_data[gp] <= b_rom[ce_g_rd_addr];
+      end
+    end
+  endgenerate
+
   always_ff @(posedge clk) begin
     if (rd_a_en && rd_a_wa < BANK_A_W)
       bank_a_q <= bank_a[rd_a_wa];
@@ -202,10 +200,6 @@ module tilecnn_top #(
     if (state == ST_WAIT_POOL && ap_in_rd_en)
       ap_lane_d1 <= ap_in_rd_addr[LANE_W-1:0];
 
-    for (p_i = 0; p_i < P; p_i++) begin
-      ce_w_rd_data[p_i]    <= w_mem[p_i][ce_w_rd_addr];
-      ce_bias_rd_data[p_i] <= b_mem[p_i][ce_g_rd_addr];
-    end
     if (ce_ch_rd_en) begin
       ce_mult_rd_data  <= m_mem[ce_ch_rd_addr];
       ce_shift_rd_data <= s_mem[ce_ch_rd_addr];
