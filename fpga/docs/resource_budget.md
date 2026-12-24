@@ -13,5 +13,5 @@ about 85 K LE (32 070 ALMs), 87 DSP blocks and about 4 450 Kb of embedded memory
 
 ## Quartus results (fill after every compile)
 | Date | Commit | MAC lanes | Fmax (MHz) | ALMs | DSP | M10K bits | Cycles/tile (sim) | Notes |
-|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| 2026-12-24 | H4 (`tilecnn_top`) | 8 | 33.89 (Slow 85C) / 33.62 (Slow 0C) | 1,932 / 32,070 (6%) | 24 / 87 (28%) | 1,323,584 (212 / 397 M10K, 53%) | 873,799 | Quartus 18.1 Lite, `5CSEMA5F31C6`, virtual pins; fails 50 MHz Slow setup (`-9.510 ns`) |

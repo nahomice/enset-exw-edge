@@ -54,9 +54,7 @@ module tilecnn_top #(
   localparam int BANK_A_W = 36864 / P;      // 4,608 x 64-bit words
   localparam int BANK_B_W = 73728 / P;      // 9,216 x 64-bit words
 
-  // Asymmetric ping-pong activation SRAM (P bytes per word, byte write-enable)
-  logic [P*DATA_W-1:0] bank_a [0:BANK_A_W-1];
-  logic [P*DATA_W-1:0] bank_b [0:BANK_B_W-1];
+  // Asymmetric ping-pong activation SRAM: P separate 8-bit 1D banks for clean M10K inference
   logic [P*DATA_W-1:0] bank_a_q, bank_b_q;
 
   // Parameter ROMs (loaded from ROM_DIR; 1D per-lane memories for Quartus M10K inference)
@@ -174,36 +172,57 @@ module tilecnn_top #(
   genvar gp;
   generate
     for (gp = 0; gp < P; gp++) begin : gen_rom
-      localparam byte LANE_CH = 8'h30 + gp[7:0];
-      logic signed [DATA_W-1:0] w_rom [0:6019];
-      logic signed [ACC_W-1:0]  b_rom [0:92];
-      initial begin
-        $readmemh({ROM_DIR, "/w_lane", LANE_CH, ".mem"}, w_rom);
-        $readmemh({ROM_DIR, "/b_lane", LANE_CH, ".mem"}, b_rom);
-      end
-      always_ff @(posedge clk) begin
-        ce_w_rd_data[gp]    <= w_rom[ce_w_rd_addr];
-        ce_bias_rd_data[gp] <= b_rom[ce_g_rd_addr];
-      end
+      logic                     lane_wr_a, lane_wr_b;
+      logic signed [DATA_W-1:0] w_q_lane;
+      logic signed [ACC_W-1:0]  b_q_lane;
+      logic [DATA_W-1:0]        a_q, b_q;
+
+      assign lane_wr_a = wr_a_en && (wr_a_addr[LANE_W-1:0] == gp[LANE_W-1:0]);
+      assign lane_wr_b = wr_b_en && (wr_b_addr[LANE_W-1:0] == gp[LANE_W-1:0]);
+
+      tilecnn_sync_rom #(
+        .WIDTH(DATA_W), .DEPTH(6020), .ADDR_W(W_AW),
+        .ROM_DIR(ROM_DIR), .IS_BIAS(0), .LANE(gp)
+      ) u_w_rom (
+        .clk(clk), .addr(ce_w_rd_addr), .q(w_q_lane)
+      );
+
+      tilecnn_sync_rom #(
+        .WIDTH(ACC_W), .DEPTH(93), .ADDR_W(G_AW),
+        .ROM_DIR(ROM_DIR), .IS_BIAS(1), .LANE(gp)
+      ) u_b_rom (
+        .clk(clk), .addr(ce_g_rd_addr), .q(b_q_lane)
+      );
+
+      tilecnn_sync_ram #(
+        .WIDTH(DATA_W), .DEPTH(BANK_A_W), .ADDR_W(13)
+      ) u_bank_a (
+        .clk(clk),
+        .we(lane_wr_a), .waddr(wr_a_addr[15:3]), .wdata(wr_a_data),
+        .raddr(rd_a_wa[12:0]), .rdata(a_q)
+      );
+
+      tilecnn_sync_ram #(
+        .WIDTH(DATA_W), .DEPTH(BANK_B_W), .ADDR_W(14)
+      ) u_bank_b (
+        .clk(clk),
+        .we(lane_wr_b), .waddr(wr_b_addr[16:3]), .wdata(wr_b_data),
+        .raddr(rd_b_wa[13:0]), .rdata(b_q)
+      );
+
+      assign ce_w_rd_data[gp]               = w_q_lane;
+      assign ce_bias_rd_data[gp]            = b_q_lane;
+      assign bank_a_q[gp*DATA_W +: DATA_W]  = a_q;
+      assign bank_b_q[gp*DATA_W +: DATA_W]  = b_q;
     end
   endgenerate
 
   always_ff @(posedge clk) begin
-    if (rd_a_en && rd_a_wa < BANK_A_W)
-      bank_a_q <= bank_a[rd_a_wa];
-    if (rd_b_en && rd_b_wa < BANK_B_W)
-      bank_b_q <= bank_b[rd_b_wa];
-    if (wr_a_en)
-      bank_a[wr_a_addr >> LANE_W][wr_a_addr[LANE_W-1:0]*DATA_W +: DATA_W] <= wr_a_data;
-    if (wr_b_en)
-      bank_b[wr_b_addr >> LANE_W][wr_b_addr[LANE_W-1:0]*DATA_W +: DATA_W] <= wr_b_data;
     if (state == ST_WAIT_POOL && ap_in_rd_en)
       ap_lane_d1 <= ap_in_rd_addr[LANE_W-1:0];
 
-    if (ce_ch_rd_en) begin
-      ce_mult_rd_data  <= m_mem[ce_ch_rd_addr];
-      ce_shift_rd_data <= s_mem[ce_ch_rd_addr];
-    end
+    ce_mult_rd_data  <= m_mem[ce_ch_rd_addr];
+    ce_shift_rd_data <= s_mem[ce_ch_rd_addr];
   end
 
   assign ce_in_rd_word = src_is_b ? bank_b_q : bank_a_q;
@@ -332,5 +351,67 @@ module tilecnn_top #(
         default: state <= ST_IDLE;
       endcase
     end
+  end
+endmodule
+
+// Textbook single-port synchronous ROM for Quartus M10K inference.
+module tilecnn_sync_rom #(
+  parameter int    WIDTH   = 8,
+  parameter int    DEPTH   = 1024,
+  parameter int    ADDR_W  = 10,
+  parameter string ROM_DIR = "out/roms_p8",
+  parameter int    IS_BIAS = 0,
+  parameter int    LANE    = 0
+) (
+  input  logic                      clk,
+  input  logic [ADDR_W-1:0]         addr,
+  output logic signed [WIDTH-1:0]   q
+);
+  (* ramstyle = "M10K" *) logic signed [WIDTH-1:0] mem [0:DEPTH-1];
+  initial begin
+    if (IS_BIAS == 0) begin
+      case (LANE)
+        0: $readmemh({ROM_DIR, "/w_lane0.mem"}, mem);
+        1: $readmemh({ROM_DIR, "/w_lane1.mem"}, mem);
+        2: $readmemh({ROM_DIR, "/w_lane2.mem"}, mem);
+        3: $readmemh({ROM_DIR, "/w_lane3.mem"}, mem);
+        4: $readmemh({ROM_DIR, "/w_lane4.mem"}, mem);
+        5: $readmemh({ROM_DIR, "/w_lane5.mem"}, mem);
+        6: $readmemh({ROM_DIR, "/w_lane6.mem"}, mem);
+        default: $readmemh({ROM_DIR, "/w_lane7.mem"}, mem);
+      endcase
+    end else begin
+      case (LANE)
+        0: $readmemh({ROM_DIR, "/b_lane0.mem"}, mem);
+        1: $readmemh({ROM_DIR, "/b_lane1.mem"}, mem);
+        2: $readmemh({ROM_DIR, "/b_lane2.mem"}, mem);
+        3: $readmemh({ROM_DIR, "/b_lane3.mem"}, mem);
+        4: $readmemh({ROM_DIR, "/b_lane4.mem"}, mem);
+        5: $readmemh({ROM_DIR, "/b_lane5.mem"}, mem);
+        6: $readmemh({ROM_DIR, "/b_lane6.mem"}, mem);
+        default: $readmemh({ROM_DIR, "/b_lane7.mem"}, mem);
+      endcase
+    end
+  end
+  always_ff @(posedge clk) q <= mem[addr];
+endmodule
+
+// Textbook simple dual-port synchronous RAM for Quartus M10K inference.
+module tilecnn_sync_ram #(
+  parameter int WIDTH  = 8,
+  parameter int DEPTH  = 1024,
+  parameter int ADDR_W = 10
+) (
+  input  logic               clk,
+  input  logic               we,
+  input  logic [ADDR_W-1:0]  waddr,
+  input  logic [WIDTH-1:0]   wdata,
+  input  logic [ADDR_W-1:0]  raddr,
+  output logic [WIDTH-1:0]   rdata
+);
+  (* ramstyle = "M10K" *) logic [WIDTH-1:0] mem [0:DEPTH-1];
+  always_ff @(posedge clk) begin
+    if (we) mem[waddr] <= wdata;
+    rdata <= mem[raddr];
   end
 endmodule
