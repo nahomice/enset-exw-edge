@@ -27,21 +27,33 @@ def class_weights(y: np.ndarray) -> dict[int, float]:
     return {i: float(w[i]) for i in range(N_CLASSES)}
 
 
-def _augment(x, y, w):
-    """Training-only augmentation. Colour shifts are kept small: yellowing IS the symptom."""
+def _augment(x, y, w, aug: str = "none"):
+    """Training-only augmentation.
+    ``aug="none"``: small colour shifts (yellowing IS the symptom).
+    ``aug="strong"``: stronger brightness/contrast + per-channel gain for robustness.
+    """
     x = tf.image.random_flip_left_right(x)
     x = x + tf.random.normal(tf.shape(x), 0.0, 0.02)
-    x = tf.image.random_brightness(x, 0.06)
-    x = tf.image.random_contrast(x, 0.9, 1.1)
+    if aug == "strong":
+        x = tf.image.random_brightness(x, 0.15)
+        x = tf.image.random_contrast(x, 0.8, 1.2)
+        # Per-channel gain: scale each channel independently
+        # make_ds maps one HWC tile before batching, not an NHWC batch.
+        gains = tf.random.uniform([1, 1, 3], 0.9, 1.1)
+        x = x * gains
+    else:
+        x = tf.image.random_brightness(x, 0.06)
+        x = tf.image.random_contrast(x, 0.9, 1.1)
     return tf.clip_by_value(x, -1.0, 0.9922), y, w
 
 
-def make_ds(X_uint8, y, weights: dict, batch: int, train: bool, seed: int):
+def make_ds(X_uint8, y, weights: dict, batch: int, train: bool, seed: int, aug: str = "none"):
     sw = np.array([weights[int(c)] for c in y], np.float32)
     ds = tf.data.Dataset.from_tensor_slices((preprocess(X_uint8), y.astype(np.int32), sw))
     if train:
         ds = ds.shuffle(min(len(y), 20000), seed=seed, reshuffle_each_iteration=True).map(
-            _augment, num_parallel_calls=tf.data.AUTOTUNE
+            lambda x, y, w: _augment(x, y, w, aug),
+            num_parallel_calls=tf.data.AUTOTUNE
         )
     return ds.batch(batch).prefetch(tf.data.AUTOTUNE)
 
@@ -53,6 +65,7 @@ def train_one(
     seed: int,
     out_dir: str | Path,
     model_name: str | None = None,
+    aug: str = "none",
 ) -> dict:
     """Train one seed; saves ``model_seed{seed}.keras`` and ``history_seed{seed}.json``."""
     tc = cfg["train"]
@@ -77,7 +90,7 @@ def train_one(
         metrics=["accuracy"],
     )
     hist = model.fit(
-        make_ds(tr["X"], tr["y"], cw, tc["batch_size"], True, seed),
+        make_ds(tr["X"], tr["y"], cw, tc["batch_size"], True, seed, aug=aug),
         validation_data=make_ds(
             va["X"], va["y"], {i: 1.0 for i in range(N_CLASSES)}, tc["batch_size"], False, seed
         ),
@@ -90,6 +103,7 @@ def train_one(
     model.save(out_dir / f"model_seed{seed}.keras")
     info = dict(
         model_name=model.name,
+        augmentation=aug,
         seed=seed,
         n_params=n_params,
         macs=macs,

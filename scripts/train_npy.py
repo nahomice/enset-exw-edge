@@ -26,6 +26,7 @@ from sklearn.metrics import roc_auc_score
 from exw.config import add_cli, load_config
 from exw.constants import N_CLASSES
 from exw.data.guard import assert_not_real_test_path
+from exw.data.splits import verify_npy_splits
 from exw.models import model_summary_dict
 
 SPLITS = ("train", "val", "test", "test_shift")
@@ -97,7 +98,7 @@ def farm_level(predictor, root: Path, cfg: dict) -> dict:
 
     sc = root / "scenes"
     risks = {}
-    for sp in ("val", "test", "test_shift"):
+    for sp in ("val", "val_shift", "test", "test_shift"):
         if not (sc / f"{sp}_X.npy").exists():
             continue
         X, y = np.load(sc / f"{sp}_X.npy", mmap_mode="r"), np.load(sc / f"{sp}_y_farm.npy")
@@ -156,6 +157,7 @@ def train_and_eval_model(
     out: Path,
     seed: int,
     golden_tiles: int = 32,
+    aug: str = "none",
 ) -> dict:
     import tensorflow as tf
 
@@ -170,7 +172,9 @@ def train_and_eval_model(
     print("=======================================================")
 
     # 4. Train FP32
-    info = train_one(cfg, data["train"], data["val"], seed, out, model_name=model_name)
+    info = train_one(
+        cfg, data["train"], data["val"], seed, out, model_name=model_name, aug=aug
+    )
     keras_path = out / f"model_seed{seed}.keras"
     model = tf.keras.models.load_model(keras_path)
     summary = model_summary_dict(model)
@@ -191,7 +195,7 @@ def train_and_eval_model(
         tile={},
     )
     print("  FP32 tile evaluation:")
-    for sp in ("val", "test", "test_shift"):
+    for sp in sorted(data.keys() - {'train'}):
         report["tile"][sp] = tile_eval({"fp32": fp32}, data[sp])
         print_tile_table(sp, report["tile"][sp])
 
@@ -220,7 +224,7 @@ def train_and_eval_model(
 
     # 8. INT8 Tile & Farm Evaluation
     print("  INT8 tile evaluation:")
-    for sp in ("val", "test", "test_shift"):
+    for sp in sorted(data.keys() - {'train'}):
         r = tile_eval({"int8": int8_ref}, data[sp])
         report["tile"][sp].update(r)
         print_tile_table(sp, r)
@@ -264,6 +268,13 @@ def main() -> None:
     ap.add_argument(
         "--golden-tiles", type=int, default=32, help="number of tiles for bit-exact test"
     )
+    ap.add_argument(
+        "--train.aug",
+        dest="train_aug",
+        default="none",
+        choices=["none", "strong"],
+        help="training augmentation strength (default: none)",
+    )
     ap.add_argument("--max-train", type=int, default=None, help="debug: limit training tiles")
     a = ap.parse_args()
     t0 = time.time()
@@ -277,6 +288,8 @@ def main() -> None:
 
     root, base_out = Path(a.data_dir), Path(a.out)
     assert_not_real_test_path(root, role="train/val data_dir")
+    assert_not_real_test_path(base_out, role='model output')
+    verify_npy_splits(root)
     base_out.mkdir(parents=True, exist_ok=True)
 
     # Determine models to train
@@ -297,6 +310,8 @@ def main() -> None:
         sp: load_tiles_npy(root, sp, a.max_train if sp == "train" else None, a.seed)
         for sp in SPLITS
     }
+    if (root / 'tiles/val_shift_X.npy').is_file():
+        data['val_shift'] = load_tiles_npy(root, 'val_shift')
     print(f"    Loaded {sum(len(d['y']) for d in data.values())} tiles across splits")
 
     # 3. Sanity checks
@@ -315,6 +330,7 @@ def main() -> None:
             out=m_out,
             seed=a.seed,
             golden_tiles=a.golden_tiles,
+            aug=a.train_aug,
         )
 
         test_fp32_f1 = rep["tile"]["test"]["fp32"]["macro_f1"]

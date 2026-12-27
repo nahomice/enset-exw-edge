@@ -32,6 +32,7 @@ STYLES = [
     dict(soil=(150, 118, 84), leaf=(72, 160, 70), bright=1.12, blur=0.9),
     dict(soil=(98, 72, 52), leaf=(48, 132, 58), bright=0.88, blur=0.5),
     dict(soil=(170, 150, 120), leaf=(86, 168, 88), bright=1.20, blur=1.3),  # default hold-out style
+    dict(soil=(82, 71, 78), leaf=(50, 128, 91), bright=0.74, blur=1.0),  # cool, shaded validation
 ]
 
 

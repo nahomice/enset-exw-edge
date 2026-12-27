@@ -6,15 +6,19 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 
-# ---- data: NOTHING real is ever committed (images, labels with farm identifiers) ----
-data/synthetic/
-data/real/
-data/processed/
-data/raw/*
-data/raw_review/
-data/raw_duplicates/
-data/interim/*
-data/external/*
+# New data directories are private by default, including real_batch_* and data_npy_*.
+/data/*
+!/data/README.md
+!/data/schema/
+!/data/raw/
+!/data/interim/
+!/data/external/
+!/data/manifests/
+/data/raw/*
+/data/interim/*
+/data/external/*
+/data/manifests/*
+!/data/manifests/.gitignore
 !data/raw/.gitkeep
 !data/interim/.gitkeep
 !data/external/.gitkeep
@@ -27,6 +31,7 @@ results/*
 *.keras
 *.tflite
 *.npz
+*.npy
 *.mem
 # Regenerate S0 parameter memories and large activation dumps from the model.
 fpga/sim/vectors/manifest.json
@@ -47,6 +52,9 @@ fpga/**/*.jdi
 fpga/sim/work/
 fpga/sim/transcript
 fpga/sim/vsim.wlf
+fpga/sim/wlf*
+fpga/quartus/*.qws
+fpga/quartus/*_trial/
 fpga/hls/**/*.prj/
 
 # ---- Android ----
@@ -58,3 +66,5 @@ android/**/*.aab
 android/app/src/main/assets/*.tflite
 .idea/
 data_npy/
+/fix_arg.py
+/fix_arg2.py

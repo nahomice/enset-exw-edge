@@ -60,7 +60,7 @@ module tilecnn_top #(
   // Parameter ROMs (loaded from ROM_DIR; 1D per-lane memories for Quartus M10K inference)
   logic signed [ACC_W-1:0]  m_mem [0:743];
   logic signed [DATA_W-1:0] s_mem [0:743];
-  logic [31:0]              cfg_mem [0:11];
+  logic [31:0]              cfg_mem [0:15];  // 12 descriptors and four unused zero words
 
   initial begin
     $readmemh({ROM_DIR, "/mult.mem"}, m_mem);

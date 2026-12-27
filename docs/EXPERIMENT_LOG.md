@@ -199,3 +199,60 @@ marker; both discoloration callouts missed. `scripts/visual_evidence.py` display
 saved cue pixels before marker selection. The independent A2 FP32, INT8 and golden
 decisions requested inspection for F07–F09; zero reference/golden logit mismatches.
 Conclusion: partial visual localization on the demo; field localization accuracy unknown.
+
+### B7 — Real false-alarm test (R1), preregistered 2026-12-20
+
+Question: How many false-alarm tiles do the F-series models flag on presumed-healthy real wide-view images when using synthetic-validation-only thresholds?
+
+Internal ablation, no claim of lifetime independence.
+
+Models: A0 (F01-F03), A1 (F04-F06), A2 (F07-F09), A3 (F10-F12), plus CB control (CB12-CB14), seeds 0/1/2.
+Test set: 8 real images from `data/raw/real_farm/labels.csv` — IDs 2, 27, 28, 29, 30, 31, 32, 41.
+Image IDs 27–29 were AI-drafted as other_condition (dry/tattered leaves); IDs 2, 30–32, 41 are presumed healthy (not confirmed).
+Threshold: per-model tile_prob_threshold from synthetic validation split (val), chosen at 1% non-EXW tile FPR cap. Read from each model's report.json. Never chosen from the 8 real images.
+Evaluation path: full-integer INT8 via golden NumPy model (BUILTIN_REF equivalent). No optimized TFLite kernels.
+Tiling: 96×96 tiles, stride 48, same preprocessing as training.
+Metrics per image per model: N tiles, flagged tiles, risk R = flagged/N, number of 4-connected flagged clusters, saved heat map image.
+IDs 27–29 reported in a separate table from IDs 2, 30–32, 41.
+Bootstrap CIs reported per capture group (S08 has 6 of 8 images, ~3 independent groups); intervals indicative only.
+No training, no tuning, no threshold selection from real data. Labels are ai_draft; result is exploratory, never field accuracy.
+Commands: `python scripts/run_b7_parity.py --model-dir results/f_series --images data/raw/real_farm/labels.csv --ids 2,27,28,29,30,31,32,41 --out results/b7_real_alert` (and CB equivalents).
+
+| Run | Arm | Seed | Hypothesis |
+|---|---|---:|---|
+| B7-A0-0 | A0 | 0 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A0-1 | A0 | 1 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A0-2 | A0 | 2 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A1-0 | A1 | 0 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A1-1 | A1 | 1 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A1-2 | A1 | 2 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A2-0 | A2 | 0 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A2-1 | A2 | 1 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A2-2 | A2 | 2 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A3-0 | A3 | 0 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A3-1 | A3 | 1 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-A3-2 | A3 | 2 | Alert rate on presumed-healthy real images is low (<5%) |
+| B7-CB-0 | control | 0 | Synthetic-only baseline alert rate for comparison |
+| B7-CB-1 | control | 1 | Synthetic-only baseline alert rate for comparison |
+| B7-CB-2 | control | 2 | Synthetic-only baseline alert rate for comparison |
+
+## 2026-12-27 — corrected development protocol (working tree based on 284df13)
+
+- **L1**: leaf-only base TileCNN control, seeds 0/1/2, up to 25 epochs with
+  validation-loss stopping, train-only calibration. Use exactly the existing
+  F-series grouped leaf partitions (1,827 train; 200 Enset and 256 banana
+  validation; one resized input per file). This replaces the incomplete random
+  four-crop script. Compare within-source EXW AUC and supported-class macro-F1;
+  these validation images informed stopping. No independent test claim.
+- **B7 amendment**: the original results array was empty. Discard prior heatmaps:
+  raw signed logits were compared with a probability cutoff. Exclude IDs 2 and 41
+  across all arms because they occur in F07 and F10 training. Keep 27–29 and
+  30–32 separately as historical exploratory views. Use the original F-series
+  SHA-verified input tiles (EXIF-corrected long side 960); apply each F report's
+  1% synthetic-validation cut to dequantized softmax scores. A0 already reuses
+  CB12–14. Report per-image alerts and clusters. With one proxy site, a grouped
+  confidence interval cannot measure between-site uncertainty.
+- **Sensitivity audit**: compare A3 and real_v1 across all three seeds at the
+  already frozen 1% and 5% synthetic-validation caps, including achieved leaf
+  false-positive rate. Use saved results only. Do not select a new cutoff from
+  these measurements.

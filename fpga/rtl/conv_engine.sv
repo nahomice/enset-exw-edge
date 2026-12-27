@@ -2,7 +2,7 @@
 //
 // Function:
 //   Executes CONV_2D (3x3 and 1x1), DEPTHWISE_CONV_2D (3x3), and FULLY_CONNECTED on one
-//   shared array of P mac_unit lanes and one shared 3-stage requantize unit.
+//   shared array of P mac_unit lanes and one shared 6-stage requantize unit.
 //   Parameter/weight/bias/mult/shift values are completely external (weight-agnostic).
 //
 // Parameters:
@@ -29,7 +29,7 @@
 //
 // Latency (after start):
 //   Per output pixel-group: max(dot_len + 1, P) cycles when un-stalled on out_ready,
-//   plus 1-cycle RAM prefetch and 3-cycle requantize drain at layer end.
+//   plus 1-cycle RAM prefetch and 6-cycle requantize drain at layer end.
 //
 // Golden reference:
 //   Matches exw.golden.GoldenModel._conv (modes 0/1/2, double rounding) and
@@ -170,12 +170,13 @@ module conv_engine #(
   logic [LANE_W:0]          drain_req_idx;
   logic [ADDR_W-1:0]        drain_req_addr;
 
-  // Shared requantize signals (3 enabled cycles latency)
+  // Shared requantize signals (6 enabled cycles latency)
+  localparam int RQ_LATENCY = 6;
   logic                     rq_in_ready;
   logic                     rq_out_valid;
   logic signed [DATA_W-1:0] rq_y;
-  logic [ADDR_W-1:0]        rq_addr_s1, rq_addr_s2, rq_addr_s3;
-  logic                     rq_valid_s1, rq_valid_s2;
+  logic [ADDR_W-1:0]        rq_addr [0:RQ_LATENCY-1];
+  logic [RQ_LATENCY-2:0]    rq_pending;
 
   assign ch_rd_en   = !(drain_req_valid && !rq_in_ready);
   assign ch_rd_addr = drain_ch_base + C_AW'(drain_idx);
@@ -201,26 +202,21 @@ module conv_engine #(
     .y(rq_y)
   );
 
-  // Align output byte address with requantize's 3-stage pipeline (advances iff rq_in_ready)
+  // Keep address and outstanding transfers aligned under arbitrary backpressure.
   always_ff @(posedge clk) begin
     if (!rst_n) begin
-      rq_valid_s1 <= 1'b0;
-      rq_valid_s2 <= 1'b0;
-      rq_addr_s1  <= '0;
-      rq_addr_s2  <= '0;
-      rq_addr_s3  <= '0;
+      rq_pending <= '0;
+      for (int i = 0; i < RQ_LATENCY; i++) rq_addr[i] <= '0;
     end else if (rq_in_ready) begin
-      rq_valid_s1 <= drain_req_valid;
-      rq_addr_s1  <= drain_req_addr;
-      rq_valid_s2 <= rq_valid_s1;
-      rq_addr_s2  <= rq_addr_s1;
-      rq_addr_s3  <= rq_addr_s2;
+      rq_pending <= {rq_pending[RQ_LATENCY-3:0], drain_req_valid};
+      rq_addr[0] <= drain_req_addr;
+      for (int i = 1; i < RQ_LATENCY; i++) rq_addr[i] <= rq_addr[i-1];
     end
   end
 
   assign out_valid = rq_out_valid;
   assign out_data  = rq_y;
-  assign out_addr  = rq_addr_s3;
+  assign out_addr  = rq_addr[RQ_LATENCY-1];
 
   // Combinational address calculation for the current issue tap
   logic signed [10:0] iy_s, ix_s;
@@ -518,7 +514,7 @@ module conv_engine #(
 
         ST_DRAIN: begin
           if (!m_valid && !mac_last_d1 && !pending_capture && !drain_busy
-              && !drain_req_valid && !rq_valid_s1 && !rq_valid_s2 && !rq_out_valid) begin
+              && !drain_req_valid && !(|rq_pending) && !rq_out_valid) begin
             done  <= 1'b1;
             state <= ST_IDLE;
           end

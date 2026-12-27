@@ -106,7 +106,7 @@ module tb_requantize;
   task automatic test_reset_and_stall_flush();
     begin
       reset_dut();
-      // Push 3 samples into the 3-stage pipeline while backpressuring output after sample 1 exits.
+      // Fill the pipeline while holding the receiver stalled.
       @(negedge clk);
       in_valid = 1'b1;
       acc = 32'sd45918;
@@ -117,11 +117,14 @@ module tb_requantize;
       clamp_lo = -8'sd128;
       clamp_hi = 8'sd127;
       out_ready = 1'b0;
-      repeat (4) @(posedge clk);
+      repeat (5) @(posedge clk);
+      @(negedge clk);
+      if (out_valid !== 1'b0) fail_stop("unexpected output before six enabled cycles");
+      @(posedge clk);
       @(negedge clk);
       if (out_valid !== 1'b1 || in_ready !== 1'b0)
         fail_stop("backpressure did not assert out_valid and deassert in_ready");
-      // Assert synchronous reset while stalled with samples inside all 3 stages.
+      // Assert synchronous reset with every stage occupied.
       rst_n = 1'b0;
       in_valid = 1'b0;
       @(posedge clk);
@@ -129,7 +132,11 @@ module tb_requantize;
       if (out_valid !== 1'b0 || y !== '0)
         fail_stop("synchronous reset did not flush stalled pipeline");
       out_ready = 1'b1;
-      repeat (2) @(posedge clk);
+      rst_n = 1'b1;
+      repeat (6) begin
+        @(posedge clk);
+        if (out_valid !== 1'b0) fail_stop("spurious output after reset flush");
+      end
       @(negedge clk);
       if (out_valid !== 1'b0)
         fail_stop("spurious out_valid observed after reset flush");

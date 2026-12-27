@@ -2,9 +2,42 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
+from exw.data.guard import assert_not_real_test_path
+
+
+def verify_npy_splits(root: Path) -> dict:
+    """Validate exported scene AND tile identities before training, including legacy caches."""
+    seen, counts = {}, {}
+    for split in ('train', 'val', 'val_shift', 'test', 'test_shift'):
+        sites = set()
+        for kind in ('tiles', 'scenes'):
+            base = root / kind
+            path = base / f'{split}_image_id.npy'
+            assert_not_real_test_path(path, role='synthetic identity check')
+            if not path.exists():
+                if (base / f'{split}_X.npy').exists():
+                    raise ValueError(f'Missing identities for {kind}/{split}')
+                continue
+            ids = np.load(path, allow_pickle=False)
+            for image in np.unique(ids):
+                match = re.fullmatch(r'syn_s(\d+)_f(\d+)_v\d+', str(image))
+                if not match:
+                    raise ValueError(f'Unknown synthetic ID {image}')
+                site, farm = map(int, match.groups())
+                sites.add(site)
+                for key in (('site', site), ('farm', farm)):
+                    prior = seen.setdefault(key, split)
+                    if prior != split:
+                        raise ValueError(f'Cross-split {key}: {prior} and {split}')
+        if sites:
+            counts[split] = len(sites)
+    return counts
 
 def make_splits(
     manifest: pd.DataFrame,

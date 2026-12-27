@@ -1,7 +1,7 @@
 // Signed fixed-point requantizer for exw.golden.requantize and requantize_single.
 // ACC_W-bit accumulator and Q(ACC_W-1) multiplier; DATA_W-bit zero point and clamps.
 // SHIFT_W holds a signed exponent in [-(ACC_W-1), ACC_W-1], including zero.
-// Latency 3 enabled cycles, II 1. Transfers at rising edges with valid && ready.
+// Latency 6 enabled cycles, II 1. Transfers at rising edges with valid && ready.
 // Backpressure freezes every stage, including the per-sample mode and clamp limits.
 // Active-low synchronous reset discards all pending samples.
 module requantize #(
@@ -34,66 +34,58 @@ module requantize #(
     else                  sat_acc = x;
   endfunction
 
-  // Same nudge and signed truncation toward zero as golden._srdhm.
+  // Arithmetic shift floors, unlike C truncation. Adding half before flooring
+  // is equivalent to golden._srdhm's sign-dependent nudge and truncation.
   function automatic wide_t high_mul(input wide_t prod);
-    wide_t half_unit, num, mag;
-    begin
-      half_unit = ONE <<< (FRAC-1);
-      num = prod + ((prod < 0) ? ONE - half_unit : half_unit);
-      mag = (num < 0) ? -num : num;
-      high_mul = sat_acc((num < 0) ? -(mag >>> FRAC) : (mag >>> FRAC));
-    end
+    high_mul = sat_acc((prod + (ONE <<< (FRAC-1))) >>> FRAC);
   endfunction
 
-  // Both golden._rdbpot and the FC final shift round magnitude ties away from zero.
-  function automatic wide_t round_away(input wide_t x, input logic [COUNT_W-1:0] count);
-    wide_t mag, rounded;
-    begin
-      mag = (x < 0) ? -x : x;
-      rounded = (count == 0) ? mag : (mag + (ONE <<< (count - 1'b1))) >>> count;
-      round_away = (x < 0) ? -rounded : rounded;
-    end
-  endfunction
-
-  logic valid1, valid2, single1, single2;
-  logic [COUNT_W-1:0] count1, count2;
+  logic [4:0] pending;
+  logic single1, single2;
+  logic [COUNT_W-1:0] count1, count2, count3, count4;
   logic signed [ACC_W-1:0] a1, m1;
-  logic signed [DATA_W-1:0] zp1, lo1, hi1, zp2, lo2, hi2;
-  wide_t product2, rounded_value, shifted_input, with_offset;
+  logic signed [DATA_W-1:0] zp [1:5], lo [1:5], hi [1:5];
+  wide_t product2, scaled3, biased4, rounded5, shifted_input, with_offset;
 
   assign in_ready = !out_valid || out_ready;
   assign shifted_input = wide_t'(acc) <<< ((shift > 0) ? shift[COUNT_W-1:0] : '0);
-  assign rounded_value = round_away(single2 ? product2 : high_mul(product2), count2);
-  assign with_offset = rounded_value + wide_t'(zp2);
+  assign with_offset = rounded5 + wide_t'(zp[5]);
 
   always_ff @(posedge clk) begin
     if (!rst_n) begin
-      valid1 <= 1'b0;
-      valid2 <= 1'b0;
+      pending <= '0;
       out_valid <= 1'b0;
       y <= '0;
     end else if (in_ready) begin
       // Pre-shift saturates only in double mode. FC keeps the original accumulator.
-      valid1 <= in_valid;
+      pending <= {pending[3:0], in_valid};
+      out_valid <= pending[4];
       a1 <= single_round ? wide_t'(acc) : sat_acc(shifted_input);
       m1 <= mult;
       count1 <= single_round ? FRAC - $signed(shift) : ((shift < 0) ? -$signed(shift) : 0);
       single1 <= single_round;
-      zp1 <= zp_out;
-      lo1 <= clamp_lo;
-      hi1 <= clamp_hi;
+      zp[1] <= zp_out;
+      lo[1] <= clamp_lo;
+      hi[1] <= clamp_hi;
+      for (int i = 2; i <= 5; i++) begin
+        zp[i] <= zp[i-1];
+        lo[i] <= lo[i-1];
+        hi[i] <= hi[i-1];
+      end
 
-      valid2 <= valid1;
       product2 <= a1 * m1;
       count2 <= count1;
       single2 <= single1;
-      zp2 <= zp1;
-      lo2 <= lo1;
-      hi2 <= hi1;
+      scaled3 <= single2 ? product2 : high_mul(product2);
+      count3 <= count2;
+      // For negative values subtract 1 from the bias so ties round away from zero.
+      if (count3 == 0) biased4 <= scaled3;
+      else biased4 <= scaled3 + (ONE <<< (count3 - 1'b1)) - ((scaled3 < 0) ? ONE : wide_t'(0));
+      count4 <= count3;
+      rounded5 <= biased4 >>> count4;
 
-      out_valid <= valid2;
-      if (with_offset < wide_t'(lo2))      y <= lo2;
-      else if (with_offset > wide_t'(hi2)) y <= hi2;
+      if (with_offset < wide_t'(lo[5]))      y <= lo[5];
+      else if (with_offset > wide_t'(hi[5])) y <= hi[5];
       else                                 y <= with_offset[DATA_W-1:0];
     end
   end

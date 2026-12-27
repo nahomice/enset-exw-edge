@@ -5,7 +5,7 @@
 //
 // Usage from fpga/sim:
 //   vsim -c work.tb_tilecnn_top +TILES=0,258,259,260,261,262 -onfinish stop -do "run -all; quit -f"
-//   or +ALL_RANGE=0:262 to run a contiguous inclusive tile range.
+//   or +RANGE=0:262 to run a contiguous inclusive tile range.
 module tb_tilecnn_top;
   localparam int TILE_B = 96 * 96 * 3; // 27,648 bytes
 
@@ -181,6 +181,7 @@ module tb_tilecnn_top;
       tile_list = '{0, 258, 259, 260, 261, 262};
     end
 
+    if (tile_list.size() == 0) fail_stop("No tiles selected");
     rst_n = 1'b0;
     repeat (4) @(posedge clk);
     @(negedge clk);

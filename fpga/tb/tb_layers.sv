@@ -21,7 +21,7 @@ module tb_layers;
   logic signed [ACC_W-1:0]  b_mem [0:P-1][0:92];
   logic signed [ACC_W-1:0]  m_mem [0:743];
   logic signed [DATA_W-1:0] s_mem [0:743];
-  logic [31:0]              cfg_mem [0:11];
+  logic [31:0]              cfg_mem [0:15];
 
   // Unified test SRAM for input (max 73,728 B) and output (max 73,728 B)
   logic [7:0] in_bytes  [0:73727];

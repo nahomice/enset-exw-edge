@@ -157,6 +157,11 @@ def pack(vec_dir: Path, out_dir: Path, p_lanes: int) -> dict:
             | (int(L["clamp"][1]) & 0xFF)
         )
         cfg_words.append(word)
+    # The hardware uses a four-bit layer selector. Explicitly initialize all
+    # addresses so Quartus and the simulators use the same memory depth.
+    if len(cfg_words) != 12:
+        raise ValueError('Expected the 12-layer S0 model')
+    cfg_words.extend([0] * 4)
     emit("layer_cfg.mem", _hex(cfg_words, 32))
 
     meta = dict(

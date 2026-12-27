@@ -1,91 +1,90 @@
 #!/usr/bin/env python
-"""Generate the SYNTHETIC wide-view dataset as plain .npy files (tiles = model input/output, scenes = farm level).
-
-    python scripts/make_npy_dataset.py --out data_npy                 # full set (~260 MB, about 3 minutes on CPU)
-    python scripts/make_npy_dataset.py --out data_npy --n-sites 80 --cap-train 8000   # bigger
-
-Layout of <out>/ : tiles/<split>_{X,y,xy,image_id}.npy, scenes/<split>_{X,y_farm,farm_id,image_id}.npy + _boxes.json
-Splits: train, val, test, test_shift (held-out appearance style). Tier-0 data: pipeline tests only, never field accuracy.
-"""
+"""Generate a new grouped synthetic NPY dataset. Reserve both shift styles before tiling."""
 
 import argparse
 import json
-import tempfile
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from exw.config import load_config, with_overrides
-from exw.data.dataset import load_image, load_tiles
-from exw.data.manifest import load_annotations, load_manifest
-from exw.pipeline import prepare_data
+from exw.config import load_config
+from exw.data.dataset import build_split_tiles, load_image
+from exw.data.guard import assert_not_real_test_path
+from exw.data.manifest import build_synthetic_manifest, load_annotations
+from exw.data.splits import verify_npy_splits
+from exw.data.synthetic import STYLES
 
-ap = argparse.ArgumentParser()
-ap.add_argument("--config", default="configs/default.yaml")
-ap.add_argument("--out", default="data_npy")
-ap.add_argument("--seed", type=int, default=7)
-ap.add_argument("--n-sites", type=int, default=40)
-ap.add_argument("--cap-train", type=int, default=3000)
-ap.add_argument("--cap-eval", type=int, default=1500, help="cap for val / test / test_shift tiles")
-ap.add_argument("--scenes-per-split", type=int, default=16)
-a = ap.parse_args()
 
-work = Path(tempfile.mkdtemp(prefix="exw_npy_"))
-cfg = with_overrides(
-    load_config(a.config),
-    **{
-        "paths.data_dir": str(work / "syn"),
-        "paths.tiles_dir": str(work / "tiles"),
-        "paths.results_dir": str(work / "res"),
-        "synthetic.n_sites": a.n_sites,
-        "seed": a.seed,
-    },
-)
-print(prepare_data(cfg).to_string(index=False))
+def generate(args, work):
+    out = args.out
+    assert_not_real_test_path(out, role='synthetic export')
+    if not 4 <= args.n_styles <= len(STYLES):
+        raise ValueError('Use 4 or 5 distinct styles; the last two are reserved')
+    if out.exists() and any(out.iterdir()):
+        raise FileExistsError(f'Choose an empty output, already populated: {out}')
+    cfg = load_config(args.config)
+    cfg['seed'] = args.seed
+    cfg['paths']['data_dir'] = str(work)
+    cfg['synthetic'].update(n_sites=args.n_sites, n_styles=args.n_styles,
+                            holdout_styles=[args.n_styles - 2], validation_styles=[args.n_styles - 1])
+    df = build_synthetic_manifest(cfg)
+    ann = load_annotations(work)
+    rng = np.random.default_rng(args.seed)
+    for kind in ('tiles', 'scenes'):
+        (out / kind).mkdir(parents=True, exist_ok=True)
+    df[['image_id', 'site_id', 'farm_id', 'style', 'split']].to_csv(out / 'groups.csv', index=False)
+    classes = {'healthy': 0, 'other_condition': 1, 'exw_suspect': 2}
+    counts = {}
+    for split in ('train', 'val', 'val_shift', 'test', 'test_shift'):
+        d = build_split_tiles(cfg, split, seed=args.seed)
+        n = min(args.cap_train if split == 'train' else args.cap_eval, len(d['y']))
+        if n < 1:
+            raise ValueError(f'Empty {split} split; increase site count')
+        selected = np.sort(rng.choice(len(d['y']), size=n, replace=False))
+        for key, dtype in [('X', np.uint8), ('y', np.int8), ('xy', np.int32), ('image_id', 'U32')]:
+            np.save(out / 'tiles' / f'{split}_{key}.npy', d[key][selected].astype(dtype, copy=False))
+        counts[split] = np.bincount(d['y'][selected], minlength=3).tolist()
+        del d
+        if split == 'train':
+            continue
+        subset = df[df['split'] == split]
+        # Preserve the test protocol's class proportions, filling any shortfall without repeats.
+        chosen = []
+        for label, frac in [('exw_suspect', .375), ('other_condition', .25), ('healthy', .375)]:
+            pool = subset[subset.farm_label == label]
+            take = min(len(pool), round(frac * args.scenes_per_split), args.scenes_per_split - len(chosen))
+            chosen.extend(pool.sample(take, random_state=args.seed).index)
+        rest = subset.drop(chosen)
+        chosen.extend(rest.sample(min(len(rest), args.scenes_per_split - len(chosen)), random_state=args.seed).index)
+        sel = df.loc[chosen]
+        prefix = out / 'scenes'
+        np.save(prefix / f'{split}_X.npy', np.stack([load_image(work, p) for p in sel.path]))
+        np.save(prefix / f'{split}_y_farm.npy', sel.farm_label.map(classes).to_numpy(np.int8))
+        np.save(prefix / f'{split}_farm_id.npy', sel.farm_id.to_numpy(np.int32))
+        np.save(prefix / f'{split}_image_id.npy', sel.image_id.to_numpy(dtype='U32'))
+        boxes = {i: ann[i]['boxes'] for i in sel.image_id}
+        (prefix / f'{split}_boxes.json').write_text(json.dumps(boxes), encoding='utf-8')
+    summary = dict(seed=args.seed, synthetic=cfg['synthetic'], tiles=cfg['tiles'],
+                   sites=verify_npy_splits(out), tile_class_counts=counts)
+    (out / 'summary.json').write_text(json.dumps(summary, indent=2), encoding='utf-8')
+    print(summary)
 
-out = Path(a.out)
-(out / "tiles").mkdir(parents=True, exist_ok=True)
-(out / "scenes").mkdir(parents=True, exist_ok=True)
-rng = np.random.default_rng(a.seed)
-caps = dict(train=a.cap_train, val=a.cap_eval, test=a.cap_eval, test_shift=a.cap_eval)
-for sp, cap in caps.items():
-    d = load_tiles(work / "tiles" / f"{sp}.npz")
-    idx = np.sort(rng.choice(len(d["y"]), size=min(cap, len(d["y"])), replace=False))
-    np.save(out / "tiles" / f"{sp}_X.npy", d["X"][idx])
-    np.save(out / "tiles" / f"{sp}_y.npy", d["y"][idx].astype(np.int8))
-    np.save(out / "tiles" / f"{sp}_xy.npy", d["xy"][idx].astype(np.int32))
-    np.save(out / "tiles" / f"{sp}_image_id.npy", d["image_id"][idx].astype("U32"))
-    print(
-        sp,
-        len(idx),
-        "tiles; class counts (EXW/other/healthy):",
-        np.bincount(d["y"][idx], minlength=3),
-    )
 
-df, ann = load_manifest(work / "syn"), load_annotations(work / "syn")
-farm_ids = {"healthy": 0, "other_condition": 1, "exw_suspect": 2}
-share = {"exw_suspect": 0.375, "other_condition": 0.25, "healthy": 0.375}
-for sp in ("test", "test_shift"):
-    sub, pick = df[df.split == sp], []
-    for lab, f in share.items():
-        s = sub[sub.farm_label == lab]
-        pick += list(
-            s.sample(min(max(1, round(a.scenes_per_split * f)), len(s)), random_state=a.seed).index
-        )
-    sel = df.loc[pick]
-    np.save(
-        out / "scenes" / f"{sp}_X.npy", np.stack([load_image(work / "syn", p) for p in sel.path])
-    )
-    np.save(
-        out / "scenes" / f"{sp}_y_farm.npy",
-        np.array([farm_ids[v] for v in sel.farm_label], np.int8),
-    )
-    np.save(out / "scenes" / f"{sp}_farm_id.npy", sel.farm_id.values.astype(np.int32))
-    np.save(
-        out / "scenes" / f"{sp}_image_id.npy", np.array([str(i) for i in sel.image_id], dtype="U32")
-    )
-    json.dump(
-        {i: ann[i]["boxes"] for i in sel.image_id}, open(out / "scenes" / f"{sp}_boxes.json", "w")
-    )
-    print(sp, "scenes:", len(sel), sel.farm_label.value_counts().to_dict())
-print("done ->", out.resolve())
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--config', default='configs/default.yaml')
+    ap.add_argument('--out', type=Path, default=Path('data/data_npy_v3'))
+    ap.add_argument('--seed', type=int, default=7)
+    ap.add_argument('--n-sites', type=int, default=60)
+    ap.add_argument('--n-styles', type=int, default=5)
+    ap.add_argument('--cap-train', type=int, default=3000)
+    ap.add_argument('--cap-eval', type=int, default=1500)
+    ap.add_argument('--scenes-per-split', type=int, default=40)
+    args = ap.parse_args()
+    with TemporaryDirectory(prefix='exw_npy_') as work:
+        generate(args, Path(work))
+
+
+if __name__ == '__main__':
+    main()
