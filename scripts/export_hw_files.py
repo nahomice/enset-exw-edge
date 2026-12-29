@@ -49,6 +49,15 @@ def main():
             check(old.get('model_sha256') == sha(ASSET.read_bytes()), 'Refusing to replace unrelated app model')
         spec['vectors'] = generate(blob, golden, ref, layers, 0, 86, sink)
         sink(ASSET, blob)
+    elif args.check:
+        index = SIM / 'out/golden/vectors.json'
+        report = json.loads(index.read_text(encoding='utf-8'))
+        check(report['model_sha256'] == spec['model_sha256'] and report['seed'] == 0
+              and report['count'] == len(report['tiles']) and report['mismatches'] == 0,
+              'Missing, corrupt or stale golden vectors')
+        spec['vectors'] = dict(index='../out/golden/vectors.json', sha256=sha(index.read_bytes()),
+                               count=report['count'], seed=report['seed'])
+        sink(ASSET, blob)
     for filename, (array, bits) in memories.items():
         sink(vectors / filename, encode_mem(array, bits))
     sink(TABLE, table(spec))

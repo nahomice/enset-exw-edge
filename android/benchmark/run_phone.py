@@ -20,11 +20,11 @@ from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile
 
 from android.benchmark.make_inputs import SCENE_COUNT, TILE_COUNT, generate
-from android.parity.run_parity import APK, APP, ROOT, RUNNER, SIM, call, require, target
+from android.parity.run_parity import APK, APP, GOLDEN, ROOT, RUNNER, call, require, target
 
 APP_APK = APK / 'debug/app-debug.apk'
 TEST_APK = APK / 'androidTest/debug/app-debug-androidTest.apk'
-RUNS = SIM / 'out/phone'
+RUNS = ROOT / 'fpga/sim/out/phone'
 
 
 def sha(data):
@@ -39,9 +39,9 @@ def check_apks():
                 'App model missing, compressed or stale')
         require(json.loads(tests.read('assets/bench_index.json')) == spec, 'Wrong benchmark index')
         require(tests.read('assets/bench_scenes.rgb') == scenes, 'Wrong benchmark scenes')
-        require(sha(tests.read('assets/inputs.bin')) == spec['input_sha256'], 'Wrong S0 input batch')
-        require(tests.read('assets/manifest.json') == (SIM / 'vectors/manifest.json').read_bytes(),
-                'Wrong S0 manifest')
+        require(sha(tests.read('assets/inputs.bin')) == spec['input_sha256'], 'Wrong benchmark input batch')
+        require(tests.read('assets/manifest.json') == (GOLDEN / 'manifest.json').read_bytes(),
+                'Wrong Android model manifest')
     print(f'PASS APK assets: {TILE_COUNT} tiles, {len(spec["scenes"])} scenes, '
           f'{sum(s["count"] for s in spec["scenes"])} scene tiles; model={spec["model_sha256"]}')
     return spec

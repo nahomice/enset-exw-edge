@@ -1,0 +1,3442 @@
+{
+  "schema": "exw-android-vectors-v1",
+  "model_sha256": "2982b5d703c9e8616b878d373942476df3cfb278e715b0d285891835ae14a8aa",
+  "source": "results/f_series/synthetic.npz",
+  "source_sha256": "cab463081d02666e6ac6ee0a28072b63c424debd8671d561b4c6b12846ddddeb",
+  "seed": 0,
+  "per_class": 86,
+  "count": 263,
+  "interpreter": "BUILTIN_REF",
+  "mismatches": 0,
+  "golden": "exw.golden.GoldenModel bit-exact on every layer for every fixture",
+  "layer_order": [
+    "L00",
+    "L01",
+    "L02",
+    "L03",
+    "L04",
+    "L05",
+    "L06",
+    "L07",
+    "L08",
+    "L09",
+    "L10",
+    "L11"
+  ],
+  "layer_checks": 3156,
+  "packed_sha256": {
+    "inputs.bin": "85a8a277db895e35f1386ff7ab943725c07eb49d0b7f175e1ed575bd82902cf1",
+    "logits.bin": "688a5b43278b54ea6e705e0c560c1671fc08b5edc8c3193997be734441a2b045"
+  },
+  "tiles": [
+    {
+      "id": "tile_000",
+      "kind": "synthetic",
+      "index": 1401,
+      "label": 0,
+      "image_id": "syn:train:1401:syn_s20_f041_v3",
+      "logits": [
+        35,
+        -15,
+        9
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_001",
+      "kind": "synthetic",
+      "index": 1304,
+      "label": 1,
+      "image_id": "syn:train:1304:syn_s20_f040_v5",
+      "logits": [
+        -35,
+        117,
+        -120
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_002",
+      "kind": "synthetic",
+      "index": 1664,
+      "label": 2,
+      "image_id": "syn:train:1664:syn_s26_f052_v3",
+      "logits": [
+        4,
+        -4,
+        37
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_003",
+      "kind": "synthetic",
+      "index": 2012,
+      "label": 0,
+      "image_id": "syn:train:2012:syn_s28_f057_v5",
+      "logits": [
+        22,
+        1,
+        13
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_004",
+      "kind": "synthetic",
+      "index": 335,
+      "label": 1,
+      "image_id": "syn:train:335:syn_s06_f013_v3",
+      "logits": [
+        -29,
+        114,
+        -116
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_005",
+      "kind": "synthetic",
+      "index": 2441,
+      "label": 2,
+      "image_id": "syn:train:2441:syn_s33_f066_v5",
+      "logits": [
+        2,
+        -10,
+        53
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_006",
+      "kind": "synthetic",
+      "index": 2011,
+      "label": 0,
+      "image_id": "syn:train:2011:syn_s28_f057_v5",
+      "logits": [
+        28,
+        -8,
+        17
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_007",
+      "kind": "synthetic",
+      "index": 361,
+      "label": 1,
+      "image_id": "syn:train:361:syn_s06_f013_v4",
+      "logits": [
+        -8,
+        66,
+        -60
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_008",
+      "kind": "synthetic",
+      "index": 2275,
+      "label": 2,
+      "image_id": "syn:train:2275:syn_s32_f064_v4",
+      "logits": [
+        -5,
+        -1,
+        43
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_009",
+      "kind": "synthetic",
+      "index": 1477,
+      "label": 0,
+      "image_id": "syn:train:1477:syn_s22_f044_v2",
+      "logits": [
+        13,
+        -5,
+        26
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_010",
+      "kind": "synthetic",
+      "index": 2534,
+      "label": 1,
+      "image_id": "syn:train:2534:syn_s34_f068_v0",
+      "logits": [
+        -24,
+        71,
+        -58
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_011",
+      "kind": "synthetic",
+      "index": 2879,
+      "label": 2,
+      "image_id": "syn:train:2879:syn_s37_f075_v3",
+      "logits": [
+        -8,
+        1,
+        49
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_012",
+      "kind": "synthetic",
+      "index": 1499,
+      "label": 0,
+      "image_id": "syn:train:1499:syn_s22_f044_v3",
+      "logits": [
+        51,
+        -5,
+        -8
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_013",
+      "kind": "synthetic",
+      "index": 2302,
+      "label": 1,
+      "image_id": "syn:train:2302:syn_s32_f064_v5",
+      "logits": [
+        -16,
+        38,
+        -13
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_014",
+      "kind": "synthetic",
+      "index": 2164,
+      "label": 2,
+      "image_id": "syn:train:2164:syn_s29_f059_v2",
+      "logits": [
+        -3,
+        -8,
+        56
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_015",
+      "kind": "synthetic",
+      "index": 2057,
+      "label": 0,
+      "image_id": "syn:train:2057:syn_s29_f058_v1",
+      "logits": [
+        51,
+        -17,
+        8
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_016",
+      "kind": "synthetic",
+      "index": 2720,
+      "label": 1,
+      "image_id": "syn:train:2720:syn_s36_f073_v1",
+      "logits": [
+        17,
+        47,
+        -53
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_017",
+      "kind": "synthetic",
+      "index": 1673,
+      "label": 2,
+      "image_id": "syn:train:1673:syn_s26_f052_v4",
+      "logits": [
+        2,
+        -7,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_018",
+      "kind": "synthetic",
+      "index": 1402,
+      "label": 0,
+      "image_id": "syn:train:1402:syn_s20_f041_v3",
+      "logits": [
+        68,
+        -26,
+        1
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_019",
+      "kind": "synthetic",
+      "index": 2128,
+      "label": 1,
+      "image_id": "syn:train:2128:syn_s29_f059_v0",
+      "logits": [
+        -9,
+        80,
+        -80
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_020",
+      "kind": "synthetic",
+      "index": 185,
+      "label": 2,
+      "image_id": "syn:train:185:syn_s05_f011_v4",
+      "logits": [
+        -10,
+        -7,
+        60
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_021",
+      "kind": "synthetic",
+      "index": 1023,
+      "label": 0,
+      "image_id": "syn:train:1023:syn_s16_f032_v5",
+      "logits": [
+        -1,
+        -5,
+        39
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_022",
+      "kind": "synthetic",
+      "index": 320,
+      "label": 1,
+      "image_id": "syn:train:320:syn_s06_f013_v1",
+      "logits": [
+        -14,
+        44,
+        -25
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_023",
+      "kind": "synthetic",
+      "index": 2028,
+      "label": 2,
+      "image_id": "syn:train:2028:syn_s29_f058_v0",
+      "logits": [
+        -16,
+        10,
+        21
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_024",
+      "kind": "synthetic",
+      "index": 1838,
+      "label": 0,
+      "image_id": "syn:train:1838:syn_s28_f056_v2",
+      "logits": [
+        44,
+        -10,
+        0
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_025",
+      "kind": "synthetic",
+      "index": 908,
+      "label": 1,
+      "image_id": "syn:train:908:syn_s14_f029_v3",
+      "logits": [
+        -6,
+        70,
+        -65
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_026",
+      "kind": "synthetic",
+      "index": 2113,
+      "label": 2,
+      "image_id": "syn:train:2113:syn_s29_f059_v0",
+      "logits": [
+        -6,
+        -10,
+        64
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_027",
+      "kind": "synthetic",
+      "index": 1204,
+      "label": 0,
+      "image_id": "syn:train:1204:syn_s17_f035_v5",
+      "logits": [
+        57,
+        -21,
+        5
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_028",
+      "kind": "synthetic",
+      "index": 259,
+      "label": 1,
+      "image_id": "syn:train:259:syn_s06_f012_v1",
+      "logits": [
+        4,
+        77,
+        -82
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_029",
+      "kind": "synthetic",
+      "index": 1789,
+      "label": 2,
+      "image_id": "syn:train:1789:syn_s26_f053_v5",
+      "logits": [
+        -4,
+        -5,
+        41
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_030",
+      "kind": "synthetic",
+      "index": 1967,
+      "label": 0,
+      "image_id": "syn:train:1967:syn_s28_f057_v3",
+      "logits": [
+        59,
+        -13,
+        -9
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_031",
+      "kind": "synthetic",
+      "index": 2126,
+      "label": 1,
+      "image_id": "syn:train:2126:syn_s29_f059_v0",
+      "logits": [
+        -12,
+        53,
+        -42
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_032",
+      "kind": "synthetic",
+      "index": 845,
+      "label": 2,
+      "image_id": "syn:train:845:syn_s14_f028_v5",
+      "logits": [
+        3,
+        -7,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_033",
+      "kind": "synthetic",
+      "index": 1515,
+      "label": 0,
+      "image_id": "syn:train:1515:syn_s22_f044_v5",
+      "logits": [
+        37,
+        -5,
+        6
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_034",
+      "kind": "synthetic",
+      "index": 1037,
+      "label": 1,
+      "image_id": "syn:train:1037:syn_s16_f032_v5",
+      "logits": [
+        -3,
+        48,
+        -41
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_035",
+      "kind": "synthetic",
+      "index": 2880,
+      "label": 2,
+      "image_id": "syn:train:2880:syn_s37_f075_v3",
+      "logits": [
+        -11,
+        1,
+        40
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_036",
+      "kind": "synthetic",
+      "index": 503,
+      "label": 0,
+      "image_id": "syn:train:503:syn_s12_f024_v1",
+      "logits": [
+        37,
+        -5,
+        2
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_037",
+      "kind": "synthetic",
+      "index": 2216,
+      "label": 1,
+      "image_id": "syn:train:2216:syn_s29_f059_v5",
+      "logits": [
+        -20,
+        75,
+        -59
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_038",
+      "kind": "synthetic",
+      "index": 830,
+      "label": 2,
+      "image_id": "syn:train:830:syn_s14_f028_v2",
+      "logits": [
+        1,
+        -2,
+        35
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_039",
+      "kind": "synthetic",
+      "index": 1922,
+      "label": 0,
+      "image_id": "syn:train:1922:syn_s28_f057_v0",
+      "logits": [
+        18,
+        -3,
+        19
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_040",
+      "kind": "synthetic",
+      "index": 1366,
+      "label": 1,
+      "image_id": "syn:train:1366:syn_s20_f041_v2",
+      "logits": [
+        -4,
+        76,
+        -82
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_041",
+      "kind": "synthetic",
+      "index": 1989,
+      "label": 2,
+      "image_id": "syn:train:1989:syn_s28_f057_v5",
+      "logits": [
+        -1,
+        -6,
+        48
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_042",
+      "kind": "synthetic",
+      "index": 2158,
+      "label": 0,
+      "image_id": "syn:train:2158:syn_s29_f059_v1",
+      "logits": [
+        45,
+        -19,
+        20
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_043",
+      "kind": "synthetic",
+      "index": 996,
+      "label": 1,
+      "image_id": "syn:train:996:syn_s16_f032_v3",
+      "logits": [
+        -5,
+        35,
+        -15
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_044",
+      "kind": "synthetic",
+      "index": 157,
+      "label": 2,
+      "image_id": "syn:train:157:syn_s05_f011_v2",
+      "logits": [
+        -1,
+        -11,
+        61
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_045",
+      "kind": "synthetic",
+      "index": 2359,
+      "label": 0,
+      "image_id": "syn:train:2359:syn_s32_f065_v4",
+      "logits": [
+        47,
+        -11,
+        -1
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_046",
+      "kind": "synthetic",
+      "index": 322,
+      "label": 1,
+      "image_id": "syn:train:322:syn_s06_f013_v1",
+      "logits": [
+        -10,
+        31,
+        -7
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_047",
+      "kind": "synthetic",
+      "index": 1725,
+      "label": 2,
+      "image_id": "syn:train:1725:syn_s26_f053_v1",
+      "logits": [
+        -1,
+        2,
+        30
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_048",
+      "kind": "synthetic",
+      "index": 543,
+      "label": 0,
+      "image_id": "syn:train:543:syn_s12_f025_v0",
+      "logits": [
+        29,
+        -9,
+        18
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_049",
+      "kind": "synthetic",
+      "index": 311,
+      "label": 1,
+      "image_id": "syn:train:311:syn_s06_f013_v1",
+      "logits": [
+        -8,
+        45,
+        -29
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_050",
+      "kind": "synthetic",
+      "index": 2417,
+      "label": 2,
+      "image_id": "syn:train:2417:syn_s33_f066_v1",
+      "logits": [
+        -5,
+        -13,
+        54
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_051",
+      "kind": "synthetic",
+      "index": 2931,
+      "label": 0,
+      "image_id": "syn:train:2931:syn_s38_f076_v1",
+      "logits": [
+        45,
+        -11,
+        4
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_052",
+      "kind": "synthetic",
+      "index": 1185,
+      "label": 1,
+      "image_id": "syn:train:1185:syn_s17_f035_v4",
+      "logits": [
+        -23,
+        59,
+        -37
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_053",
+      "kind": "synthetic",
+      "index": 1555,
+      "label": 2,
+      "image_id": "syn:train:1555:syn_s22_f045_v1",
+      "logits": [
+        1,
+        5,
+        26
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_054",
+      "kind": "synthetic",
+      "index": 1870,
+      "label": 0,
+      "image_id": "syn:train:1870:syn_s28_f056_v3",
+      "logits": [
+        39,
+        -12,
+        14
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_055",
+      "kind": "synthetic",
+      "index": 2835,
+      "label": 1,
+      "image_id": "syn:train:2835:syn_s37_f075_v0",
+      "logits": [
+        -20,
+        39,
+        -24
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_056",
+      "kind": "synthetic",
+      "index": 2659,
+      "label": 2,
+      "image_id": "syn:train:2659:syn_s36_f072_v4",
+      "logits": [
+        -4,
+        0,
+        43
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_057",
+      "kind": "synthetic",
+      "index": 1450,
+      "label": 0,
+      "image_id": "syn:train:1450:syn_s22_f044_v1",
+      "logits": [
+        46,
+        -15,
+        7
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_058",
+      "kind": "synthetic",
+      "index": 2905,
+      "label": 1,
+      "image_id": "syn:train:2905:syn_s37_f075_v4",
+      "logits": [
+        -11,
+        47,
+        -38
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_059",
+      "kind": "synthetic",
+      "index": 2845,
+      "label": 2,
+      "image_id": "syn:train:2845:syn_s37_f075_v0",
+      "logits": [
+        -7,
+        1,
+        39
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_060",
+      "kind": "synthetic",
+      "index": 522,
+      "label": 0,
+      "image_id": "syn:train:522:syn_s12_f024_v2",
+      "logits": [
+        26,
+        -16,
+        19
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_061",
+      "kind": "synthetic",
+      "index": 1216,
+      "label": 1,
+      "image_id": "syn:train:1216:syn_s20_f040_v1",
+      "logits": [
+        -15,
+        105,
+        -112
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_062",
+      "kind": "synthetic",
+      "index": 1660,
+      "label": 2,
+      "image_id": "syn:train:1660:syn_s26_f052_v3",
+      "logits": [
+        3,
+        -7,
+        43
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_063",
+      "kind": "synthetic",
+      "index": 1833,
+      "label": 0,
+      "image_id": "syn:train:1833:syn_s28_f056_v2",
+      "logits": [
+        49,
+        -18,
+        5
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_064",
+      "kind": "synthetic",
+      "index": 950,
+      "label": 1,
+      "image_id": "syn:train:950:syn_s14_f029_v5",
+      "logits": [
+        11,
+        63,
+        -74
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_065",
+      "kind": "synthetic",
+      "index": 2785,
+      "label": 2,
+      "image_id": "syn:train:2785:syn_s37_f074_v1",
+      "logits": [
+        -6,
+        -9,
+        62
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_066",
+      "kind": "synthetic",
+      "index": 2763,
+      "label": 0,
+      "image_id": "syn:train:2763:syn_s37_f074_v0",
+      "logits": [
+        33,
+        -12,
+        25
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_067",
+      "kind": "synthetic",
+      "index": 814,
+      "label": 1,
+      "image_id": "syn:train:814:syn_s14_f028_v1",
+      "logits": [
+        -11,
+        59,
+        -44
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_068",
+      "kind": "synthetic",
+      "index": 566,
+      "label": 2,
+      "image_id": "syn:train:566:syn_s12_f025_v1",
+      "logits": [
+        -4,
+        -3,
+        41
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_069",
+      "kind": "synthetic",
+      "index": 2356,
+      "label": 0,
+      "image_id": "syn:train:2356:syn_s32_f065_v4",
+      "logits": [
+        107,
+        -24,
+        -43
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_070",
+      "kind": "synthetic",
+      "index": 2882,
+      "label": 1,
+      "image_id": "syn:train:2882:syn_s37_f075_v3",
+      "logits": [
+        -15,
+        95,
+        -98
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_071",
+      "kind": "synthetic",
+      "index": 233,
+      "label": 2,
+      "image_id": "syn:train:233:syn_s06_f012_v0",
+      "logits": [
+        5,
+        -3,
+        34
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_072",
+      "kind": "synthetic",
+      "index": 138,
+      "label": 0,
+      "image_id": "syn:train:138:syn_s05_f011_v1",
+      "logits": [
+        38,
+        -17,
+        21
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_073",
+      "kind": "synthetic",
+      "index": 343,
+      "label": 1,
+      "image_id": "syn:train:343:syn_s06_f013_v3",
+      "logits": [
+        -4,
+        14,
+        14
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_074",
+      "kind": "synthetic",
+      "index": 2893,
+      "label": 2,
+      "image_id": "syn:train:2893:syn_s37_f075_v4",
+      "logits": [
+        4,
+        -9,
+        50
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_075",
+      "kind": "synthetic",
+      "index": 235,
+      "label": 0,
+      "image_id": "syn:train:235:syn_s06_f012_v0",
+      "logits": [
+        45,
+        2,
+        -13
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_076",
+      "kind": "synthetic",
+      "index": 716,
+      "label": 1,
+      "image_id": "syn:train:716:syn_s13_f026_v5",
+      "logits": [
+        -13,
+        42,
+        -18
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_077",
+      "kind": "synthetic",
+      "index": 683,
+      "label": 2,
+      "image_id": "syn:train:683:syn_s13_f026_v3",
+      "logits": [
+        5,
+        -3,
+        20
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_078",
+      "kind": "synthetic",
+      "index": 1326,
+      "label": 0,
+      "image_id": "syn:train:1326:syn_s20_f041_v0",
+      "logits": [
+        40,
+        -12,
+        11
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_079",
+      "kind": "synthetic",
+      "index": 310,
+      "label": 1,
+      "image_id": "syn:train:310:syn_s06_f013_v1",
+      "logits": [
+        -15,
+        90,
+        -88
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_080",
+      "kind": "synthetic",
+      "index": 1577,
+      "label": 2,
+      "image_id": "syn:train:1577:syn_s22_f045_v3",
+      "logits": [
+        -3,
+        -4,
+        42
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_081",
+      "kind": "synthetic",
+      "index": 2055,
+      "label": 0,
+      "image_id": "syn:train:2055:syn_s29_f058_v1",
+      "logits": [
+        34,
+        -17,
+        22
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_082",
+      "kind": "synthetic",
+      "index": 2153,
+      "label": 1,
+      "image_id": "syn:train:2153:syn_s29_f059_v1",
+      "logits": [
+        3,
+        27,
+        -11
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_083",
+      "kind": "synthetic",
+      "index": 1665,
+      "label": 2,
+      "image_id": "syn:train:1665:syn_s26_f052_v3",
+      "logits": [
+        3,
+        -3,
+        37
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_084",
+      "kind": "synthetic",
+      "index": 143,
+      "label": 0,
+      "image_id": "syn:train:143:syn_s05_f011_v1",
+      "logits": [
+        35,
+        -19,
+        10
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_085",
+      "kind": "synthetic",
+      "index": 605,
+      "label": 1,
+      "image_id": "syn:train:605:syn_s13_f026_v0",
+      "logits": [
+        -20,
+        49,
+        -32
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_086",
+      "kind": "synthetic",
+      "index": 1305,
+      "label": 2,
+      "image_id": "syn:train:1305:syn_s20_f040_v5",
+      "logits": [
+        1,
+        -8,
+        33
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_087",
+      "kind": "synthetic",
+      "index": 1479,
+      "label": 0,
+      "image_id": "syn:train:1479:syn_s22_f044_v2",
+      "logits": [
+        36,
+        -14,
+        18
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_088",
+      "kind": "synthetic",
+      "index": 2718,
+      "label": 1,
+      "image_id": "syn:train:2718:syn_s36_f073_v1",
+      "logits": [
+        -14,
+        87,
+        -95
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_089",
+      "kind": "synthetic",
+      "index": 14,
+      "label": 2,
+      "image_id": "syn:train:14:syn_s04_f008_v3",
+      "logits": [
+        -1,
+        -6,
+        49
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_090",
+      "kind": "synthetic",
+      "index": 2131,
+      "label": 0,
+      "image_id": "syn:train:2131:syn_s29_f059_v0",
+      "logits": [
+        32,
+        -14,
+        27
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_091",
+      "kind": "synthetic",
+      "index": 1846,
+      "label": 1,
+      "image_id": "syn:train:1846:syn_s28_f056_v2",
+      "logits": [
+        -17,
+        88,
+        -93
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_092",
+      "kind": "synthetic",
+      "index": 1010,
+      "label": 2,
+      "image_id": "syn:train:1010:syn_s16_f032_v5",
+      "logits": [
+        0,
+        -6,
+        47
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_093",
+      "kind": "synthetic",
+      "index": 2169,
+      "label": 0,
+      "image_id": "syn:train:2169:syn_s29_f059_v2",
+      "logits": [
+        59,
+        16,
+        -53
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_094",
+      "kind": "synthetic",
+      "index": 342,
+      "label": 1,
+      "image_id": "syn:train:342:syn_s06_f013_v3",
+      "logits": [
+        -7,
+        34,
+        -12
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_095",
+      "kind": "synthetic",
+      "index": 2357,
+      "label": 2,
+      "image_id": "syn:train:2357:syn_s32_f065_v4",
+      "logits": [
+        10,
+        -19,
+        46
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_096",
+      "kind": "synthetic",
+      "index": 2183,
+      "label": 0,
+      "image_id": "syn:train:2183:syn_s29_f059_v2",
+      "logits": [
+        55,
+        -14,
+        2
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_097",
+      "kind": "synthetic",
+      "index": 930,
+      "label": 1,
+      "image_id": "syn:train:930:syn_s14_f029_v4",
+      "logits": [
+        -1,
+        69,
+        -65
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_098",
+      "kind": "synthetic",
+      "index": 2340,
+      "label": 2,
+      "image_id": "syn:train:2340:syn_s32_f065_v4",
+      "logits": [
+        -2,
+        -2,
+        45
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_099",
+      "kind": "synthetic",
+      "index": 2728,
+      "label": 0,
+      "image_id": "syn:train:2728:syn_s36_f073_v1",
+      "logits": [
+        44,
+        -8,
+        1
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_100",
+      "kind": "synthetic",
+      "index": 345,
+      "label": 1,
+      "image_id": "syn:train:345:syn_s06_f013_v3",
+      "logits": [
+        -9,
+        28,
+        2
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_101",
+      "kind": "synthetic",
+      "index": 2260,
+      "label": 2,
+      "image_id": "syn:train:2260:syn_s32_f064_v1",
+      "logits": [
+        0,
+        5,
+        27
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_102",
+      "kind": "synthetic",
+      "index": 1187,
+      "label": 0,
+      "image_id": "syn:train:1187:syn_s17_f035_v4",
+      "logits": [
+        78,
+        -22,
+        -13
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_103",
+      "kind": "synthetic",
+      "index": 2550,
+      "label": 1,
+      "image_id": "syn:train:2550:syn_s34_f068_v1",
+      "logits": [
+        -5,
+        71,
+        -67
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_104",
+      "kind": "synthetic",
+      "index": 1700,
+      "label": 2,
+      "image_id": "syn:train:1700:syn_s26_f052_v5",
+      "logits": [
+        -3,
+        4,
+        28
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_105",
+      "kind": "synthetic",
+      "index": 1493,
+      "label": 0,
+      "image_id": "syn:train:1493:syn_s22_f044_v3",
+      "logits": [
+        65,
+        -19,
+        -9
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_106",
+      "kind": "synthetic",
+      "index": 2891,
+      "label": 1,
+      "image_id": "syn:train:2891:syn_s37_f075_v3",
+      "logits": [
+        -13,
+        60,
+        -47
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_107",
+      "kind": "synthetic",
+      "index": 2287,
+      "label": 2,
+      "image_id": "syn:train:2287:syn_s32_f064_v5",
+      "logits": [
+        0,
+        -7,
+        47
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_108",
+      "kind": "synthetic",
+      "index": 173,
+      "label": 0,
+      "image_id": "syn:train:173:syn_s05_f011_v2",
+      "logits": [
+        35,
+        -15,
+        22
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_109",
+      "kind": "synthetic",
+      "index": 2280,
+      "label": 1,
+      "image_id": "syn:train:2280:syn_s32_f064_v4",
+      "logits": [
+        -14,
+        58,
+        -51
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_110",
+      "kind": "synthetic",
+      "index": 517,
+      "label": 2,
+      "image_id": "syn:train:517:syn_s12_f024_v2",
+      "logits": [
+        1,
+        -7,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_111",
+      "kind": "synthetic",
+      "index": 2950,
+      "label": 0,
+      "image_id": "syn:train:2950:syn_s38_f076_v2",
+      "logits": [
+        39,
+        -10,
+        3
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_112",
+      "kind": "synthetic",
+      "index": 837,
+      "label": 1,
+      "image_id": "syn:train:837:syn_s14_f028_v2",
+      "logits": [
+        -17,
+        66,
+        -55
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_113",
+      "kind": "synthetic",
+      "index": 2111,
+      "label": 2,
+      "image_id": "syn:train:2111:syn_s29_f059_v0",
+      "logits": [
+        -4,
+        -10,
+        63
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_114",
+      "kind": "synthetic",
+      "index": 146,
+      "label": 0,
+      "image_id": "syn:train:146:syn_s05_f011_v1",
+      "logits": [
+        56,
+        -29,
+        15
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_115",
+      "kind": "synthetic",
+      "index": 1265,
+      "label": 1,
+      "image_id": "syn:train:1265:syn_s20_f040_v4",
+      "logits": [
+        1,
+        49,
+        -42
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_116",
+      "kind": "synthetic",
+      "index": 1105,
+      "label": 2,
+      "image_id": "syn:train:1105:syn_s17_f034_v2",
+      "logits": [
+        -11,
+        -1,
+        41
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_117",
+      "kind": "synthetic",
+      "index": 1883,
+      "label": 0,
+      "image_id": "syn:train:1883:syn_s28_f056_v4",
+      "logits": [
+        36,
+        -20,
+        25
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_118",
+      "kind": "synthetic",
+      "index": 856,
+      "label": 1,
+      "image_id": "syn:train:856:syn_s14_f028_v5",
+      "logits": [
+        -23,
+        49,
+        -27
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_119",
+      "kind": "synthetic",
+      "index": 479,
+      "label": 2,
+      "image_id": "syn:train:479:syn_s09_f019_v0",
+      "logits": [
+        -1,
+        -12,
+        62
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_120",
+      "kind": "synthetic",
+      "index": 2927,
+      "label": 0,
+      "image_id": "syn:train:2927:syn_s38_f076_v1",
+      "logits": [
+        5,
+        -3,
+        29
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_121",
+      "kind": "synthetic",
+      "index": 1721,
+      "label": 1,
+      "image_id": "syn:train:1721:syn_s26_f053_v1",
+      "logits": [
+        -13,
+        67,
+        -57
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_122",
+      "kind": "synthetic",
+      "index": 1720,
+      "label": 2,
+      "image_id": "syn:train:1720:syn_s26_f053_v1",
+      "logits": [
+        1,
+        -1,
+        32
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_123",
+      "kind": "synthetic",
+      "index": 1030,
+      "label": 0,
+      "image_id": "syn:train:1030:syn_s16_f032_v5",
+      "logits": [
+        45,
+        -17,
+        6
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_124",
+      "kind": "synthetic",
+      "index": 1346,
+      "label": 1,
+      "image_id": "syn:train:1346:syn_s20_f041_v1",
+      "logits": [
+        -41,
+        116,
+        -117
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_125",
+      "kind": "synthetic",
+      "index": 1968,
+      "label": 2,
+      "image_id": "syn:train:1968:syn_s28_f057_v3",
+      "logits": [
+        5,
+        -15,
+        42
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_126",
+      "kind": "synthetic",
+      "index": 2034,
+      "label": 0,
+      "image_id": "syn:train:2034:syn_s29_f058_v0",
+      "logits": [
+        53,
+        -21,
+        14
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_127",
+      "kind": "synthetic",
+      "index": 2933,
+      "label": 1,
+      "image_id": "syn:train:2933:syn_s38_f076_v1",
+      "logits": [
+        -31,
+        80,
+        -63
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_128",
+      "kind": "synthetic",
+      "index": 88,
+      "label": 2,
+      "image_id": "syn:train:88:syn_s05_f010_v0",
+      "logits": [
+        1,
+        -20,
+        47
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_129",
+      "kind": "synthetic",
+      "index": 1327,
+      "label": 0,
+      "image_id": "syn:train:1327:syn_s20_f041_v0",
+      "logits": [
+        48,
+        -7,
+        -5
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_130",
+      "kind": "synthetic",
+      "index": 2551,
+      "label": 1,
+      "image_id": "syn:train:2551:syn_s34_f068_v1",
+      "logits": [
+        6,
+        31,
+        -18
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_131",
+      "kind": "synthetic",
+      "index": 880,
+      "label": 2,
+      "image_id": "syn:train:880:syn_s14_f029_v2",
+      "logits": [
+        3,
+        -7,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_132",
+      "kind": "synthetic",
+      "index": 1527,
+      "label": 0,
+      "image_id": "syn:train:1527:syn_s22_f044_v5",
+      "logits": [
+        52,
+        -16,
+        -1
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_133",
+      "kind": "synthetic",
+      "index": 819,
+      "label": 1,
+      "image_id": "syn:train:819:syn_s14_f028_v1",
+      "logits": [
+        -11,
+        52,
+        -37
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_134",
+      "kind": "synthetic",
+      "index": 232,
+      "label": 2,
+      "image_id": "syn:train:232:syn_s06_f012_v0",
+      "logits": [
+        0,
+        -5,
+        43
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_135",
+      "kind": "synthetic",
+      "index": 1156,
+      "label": 0,
+      "image_id": "syn:train:1156:syn_s17_f035_v2",
+      "logits": [
+        37,
+        -7,
+        7
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_136",
+      "kind": "synthetic",
+      "index": 1889,
+      "label": 1,
+      "image_id": "syn:train:1889:syn_s28_f056_v4",
+      "logits": [
+        11,
+        34,
+        -36
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_137",
+      "kind": "synthetic",
+      "index": 1550,
+      "label": 2,
+      "image_id": "syn:train:1550:syn_s22_f045_v0",
+      "logits": [
+        -1,
+        1,
+        32
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_138",
+      "kind": "synthetic",
+      "index": 1022,
+      "label": 0,
+      "image_id": "syn:train:1022:syn_s16_f032_v5",
+      "logits": [
+        22,
+        -10,
+        18
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_139",
+      "kind": "synthetic",
+      "index": 2719,
+      "label": 1,
+      "image_id": "syn:train:2719:syn_s36_f073_v1",
+      "logits": [
+        -6,
+        110,
+        -120
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_140",
+      "kind": "synthetic",
+      "index": 1695,
+      "label": 2,
+      "image_id": "syn:train:1695:syn_s26_f052_v5",
+      "logits": [
+        3,
+        -7,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_141",
+      "kind": "synthetic",
+      "index": 1322,
+      "label": 0,
+      "image_id": "syn:train:1322:syn_s20_f041_v0",
+      "logits": [
+        60,
+        -19,
+        -5
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_142",
+      "kind": "synthetic",
+      "index": 1140,
+      "label": 1,
+      "image_id": "syn:train:1140:syn_s17_f034_v3",
+      "logits": [
+        -2,
+        18,
+        10
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_143",
+      "kind": "synthetic",
+      "index": 2776,
+      "label": 2,
+      "image_id": "syn:train:2776:syn_s37_f074_v1",
+      "logits": [
+        -1,
+        -9,
+        59
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_144",
+      "kind": "synthetic",
+      "index": 2956,
+      "label": 0,
+      "image_id": "syn:train:2956:syn_s38_f076_v2",
+      "logits": [
+        11,
+        -4,
+        23
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_145",
+      "kind": "synthetic",
+      "index": 813,
+      "label": 1,
+      "image_id": "syn:train:813:syn_s14_f028_v1",
+      "logits": [
+        -15,
+        124,
+        -128
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_146",
+      "kind": "synthetic",
+      "index": 295,
+      "label": 2,
+      "image_id": "syn:train:295:syn_s06_f013_v1",
+      "logits": [
+        3,
+        -7,
+        43
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_147",
+      "kind": "synthetic",
+      "index": 1532,
+      "label": 0,
+      "image_id": "syn:train:1532:syn_s22_f044_v5",
+      "logits": [
+        24,
+        -3,
+        15
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_148",
+      "kind": "synthetic",
+      "index": 79,
+      "label": 1,
+      "image_id": "syn:train:79:syn_s04_f009_v1",
+      "logits": [
+        -35,
+        87,
+        -71
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_149",
+      "kind": "synthetic",
+      "index": 1635,
+      "label": 2,
+      "image_id": "syn:train:1635:syn_s26_f052_v1",
+      "logits": [
+        -5,
+        -2,
+        38
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_150",
+      "kind": "synthetic",
+      "index": 999,
+      "label": 0,
+      "image_id": "syn:train:999:syn_s16_f032_v3",
+      "logits": [
+        32,
+        -8,
+        5
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_151",
+      "kind": "synthetic",
+      "index": 1246,
+      "label": 1,
+      "image_id": "syn:train:1246:syn_s20_f040_v2",
+      "logits": [
+        -14,
+        64,
+        -51
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_152",
+      "kind": "synthetic",
+      "index": 2248,
+      "label": 2,
+      "image_id": "syn:train:2248:syn_s32_f064_v0",
+      "logits": [
+        -1,
+        -5,
+        34
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_153",
+      "kind": "synthetic",
+      "index": 1863,
+      "label": 0,
+      "image_id": "syn:train:1863:syn_s28_f056_v3",
+      "logits": [
+        51,
+        -14,
+        4
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_154",
+      "kind": "synthetic",
+      "index": 2840,
+      "label": 1,
+      "image_id": "syn:train:2840:syn_s37_f075_v0",
+      "logits": [
+        -23,
+        28,
+        -12
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_155",
+      "kind": "synthetic",
+      "index": 2852,
+      "label": 2,
+      "image_id": "syn:train:2852:syn_s37_f075_v1",
+      "logits": [
+        -4,
+        -10,
+        61
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_156",
+      "kind": "synthetic",
+      "index": 1375,
+      "label": 0,
+      "image_id": "syn:train:1375:syn_s20_f041_v2",
+      "logits": [
+        26,
+        -9,
+        23
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_157",
+      "kind": "synthetic",
+      "index": 1342,
+      "label": 1,
+      "image_id": "syn:train:1342:syn_s20_f041_v1",
+      "logits": [
+        -10,
+        74,
+        -76
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_158",
+      "kind": "synthetic",
+      "index": 876,
+      "label": 2,
+      "image_id": "syn:train:876:syn_s14_f029_v1",
+      "logits": [
+        21,
+        2,
+        7
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_159",
+      "kind": "synthetic",
+      "index": 178,
+      "label": 0,
+      "image_id": "syn:train:178:syn_s05_f011_v2",
+      "logits": [
+        42,
+        -9,
+        -6
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_160",
+      "kind": "synthetic",
+      "index": 2730,
+      "label": 1,
+      "image_id": "syn:train:2730:syn_s36_f073_v1",
+      "logits": [
+        -42,
+        127,
+        -128
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_161",
+      "kind": "synthetic",
+      "index": 735,
+      "label": 2,
+      "image_id": "syn:train:735:syn_s13_f027_v0",
+      "logits": [
+        -11,
+        -2,
+        49
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_162",
+      "kind": "synthetic",
+      "index": 1392,
+      "label": 0,
+      "image_id": "syn:train:1392:syn_s20_f041_v3",
+      "logits": [
+        35,
+        28,
+        -44
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_163",
+      "kind": "synthetic",
+      "index": 1771,
+      "label": 1,
+      "image_id": "syn:train:1771:syn_s26_f053_v3",
+      "logits": [
+        -8,
+        52,
+        -43
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_164",
+      "kind": "synthetic",
+      "index": 2246,
+      "label": 2,
+      "image_id": "syn:train:2246:syn_s32_f064_v0",
+      "logits": [
+        -5,
+        2,
+        33
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_165",
+      "kind": "synthetic",
+      "index": 1341,
+      "label": 0,
+      "image_id": "syn:train:1341:syn_s20_f041_v1",
+      "logits": [
+        83,
+        -18,
+        -35
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_166",
+      "kind": "synthetic",
+      "index": 2528,
+      "label": 1,
+      "image_id": "syn:train:2528:syn_s34_f068_v0",
+      "logits": [
+        -7,
+        55,
+        -43
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_167",
+      "kind": "synthetic",
+      "index": 2850,
+      "label": 2,
+      "image_id": "syn:train:2850:syn_s37_f075_v1",
+      "logits": [
+        -4,
+        -8,
+        55
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_168",
+      "kind": "synthetic",
+      "index": 2355,
+      "label": 0,
+      "image_id": "syn:train:2355:syn_s32_f065_v4",
+      "logits": [
+        35,
+        -12,
+        4
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_169",
+      "kind": "synthetic",
+      "index": 2727,
+      "label": 1,
+      "image_id": "syn:train:2727:syn_s36_f073_v1",
+      "logits": [
+        -22,
+        63,
+        -49
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_170",
+      "kind": "synthetic",
+      "index": 2258,
+      "label": 2,
+      "image_id": "syn:train:2258:syn_s32_f064_v1",
+      "logits": [
+        3,
+        -6,
+        45
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_171",
+      "kind": "synthetic",
+      "index": 1839,
+      "label": 0,
+      "image_id": "syn:train:1839:syn_s28_f056_v2",
+      "logits": [
+        16,
+        10,
+        -4
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_172",
+      "kind": "synthetic",
+      "index": 383,
+      "label": 1,
+      "image_id": "syn:train:383:syn_s06_f013_v5",
+      "logits": [
+        -1,
+        55,
+        -47
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_173",
+      "kind": "synthetic",
+      "index": 2677,
+      "label": 2,
+      "image_id": "syn:train:2677:syn_s36_f072_v5",
+      "logits": [
+        2,
+        -7,
+        42
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_174",
+      "kind": "synthetic",
+      "index": 1806,
+      "label": 0,
+      "image_id": "syn:train:1806:syn_s28_f056_v0",
+      "logits": [
+        36,
+        -7,
+        9
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_175",
+      "kind": "synthetic",
+      "index": 1390,
+      "label": 1,
+      "image_id": "syn:train:1390:syn_s20_f041_v3",
+      "logits": [
+        -12,
+        54,
+        -47
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_176",
+      "kind": "synthetic",
+      "index": 1674,
+      "label": 2,
+      "image_id": "syn:train:1674:syn_s26_f052_v4",
+      "logits": [
+        0,
+        -6,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_177",
+      "kind": "synthetic",
+      "index": 1321,
+      "label": 0,
+      "image_id": "syn:train:1321:syn_s20_f041_v0",
+      "logits": [
+        88,
+        -10,
+        -45
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_178",
+      "kind": "synthetic",
+      "index": 341,
+      "label": 1,
+      "image_id": "syn:train:341:syn_s06_f013_v3",
+      "logits": [
+        -21,
+        47,
+        -29
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_179",
+      "kind": "synthetic",
+      "index": 2165,
+      "label": 2,
+      "image_id": "syn:train:2165:syn_s29_f059_v2",
+      "logits": [
+        8,
+        1,
+        18
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_180",
+      "kind": "synthetic",
+      "index": 1894,
+      "label": 0,
+      "image_id": "syn:train:1894:syn_s28_f056_v4",
+      "logits": [
+        69,
+        -12,
+        -23
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_181",
+      "kind": "synthetic",
+      "index": 73,
+      "label": 1,
+      "image_id": "syn:train:73:syn_s04_f009_v1",
+      "logits": [
+        -14,
+        65,
+        -55
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_182",
+      "kind": "synthetic",
+      "index": 2023,
+      "label": 2,
+      "image_id": "syn:train:2023:syn_s29_f058_v0",
+      "logits": [
+        21,
+        -11,
+        36
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_183",
+      "kind": "synthetic",
+      "index": 2228,
+      "label": 0,
+      "image_id": "syn:train:2228:syn_s29_f059_v5",
+      "logits": [
+        35,
+        -17,
+        25
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_184",
+      "kind": "synthetic",
+      "index": 1092,
+      "label": 1,
+      "image_id": "syn:train:1092:syn_s17_f034_v0",
+      "logits": [
+        -40,
+        127,
+        -128
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_185",
+      "kind": "synthetic",
+      "index": 547,
+      "label": 2,
+      "image_id": "syn:train:547:syn_s12_f025_v0",
+      "logits": [
+        2,
+        -9,
+        37
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_186",
+      "kind": "synthetic",
+      "index": 2955,
+      "label": 0,
+      "image_id": "syn:train:2955:syn_s38_f076_v2",
+      "logits": [
+        15,
+        -1,
+        17
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_187",
+      "kind": "synthetic",
+      "index": 362,
+      "label": 1,
+      "image_id": "syn:train:362:syn_s06_f013_v4",
+      "logits": [
+        -3,
+        49,
+        -35
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_188",
+      "kind": "synthetic",
+      "index": 557,
+      "label": 2,
+      "image_id": "syn:train:557:syn_s12_f025_v1",
+      "logits": [
+        2,
+        -5,
+        40
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_189",
+      "kind": "synthetic",
+      "index": 142,
+      "label": 0,
+      "image_id": "syn:train:142:syn_s05_f011_v1",
+      "logits": [
+        30,
+        -13,
+        14
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_190",
+      "kind": "synthetic",
+      "index": 1219,
+      "label": 1,
+      "image_id": "syn:train:1219:syn_s20_f040_v1",
+      "logits": [
+        -18,
+        60,
+        -47
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_191",
+      "kind": "synthetic",
+      "index": 1586,
+      "label": 2,
+      "image_id": "syn:train:1586:syn_s22_f045_v5",
+      "logits": [
+        4,
+        -6,
+        40
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_192",
+      "kind": "synthetic",
+      "index": 2223,
+      "label": 0,
+      "image_id": "syn:train:2223:syn_s29_f059_v5",
+      "logits": [
+        87,
+        -36,
+        -5
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_193",
+      "kind": "synthetic",
+      "index": 1396,
+      "label": 1,
+      "image_id": "syn:train:1396:syn_s20_f041_v3",
+      "logits": [
+        1,
+        58,
+        -57
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_194",
+      "kind": "synthetic",
+      "index": 1605,
+      "label": 2,
+      "image_id": "syn:train:1605:syn_s26_f052_v0",
+      "logits": [
+        3,
+        -7,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_195",
+      "kind": "synthetic",
+      "index": 181,
+      "label": 0,
+      "image_id": "syn:train:181:syn_s05_f011_v2",
+      "logits": [
+        74,
+        -16,
+        -16
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_196",
+      "kind": "synthetic",
+      "index": 2266,
+      "label": 1,
+      "image_id": "syn:train:2266:syn_s32_f064_v1",
+      "logits": [
+        -14,
+        55,
+        -46
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_197",
+      "kind": "synthetic",
+      "index": 2774,
+      "label": 2,
+      "image_id": "syn:train:2774:syn_s37_f074_v0",
+      "logits": [
+        -18,
+        -2,
+        39
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_198",
+      "kind": "synthetic",
+      "index": 2332,
+      "label": 0,
+      "image_id": "syn:train:2332:syn_s32_f065_v1",
+      "logits": [
+        73,
+        -14,
+        -21
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_199",
+      "kind": "synthetic",
+      "index": 2201,
+      "label": 1,
+      "image_id": "syn:train:2201:syn_s29_f059_v3",
+      "logits": [
+        -3,
+        26,
+        -12
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_200",
+      "kind": "synthetic",
+      "index": 154,
+      "label": 2,
+      "image_id": "syn:train:154:syn_s05_f011_v2",
+      "logits": [
+        -3,
+        -9,
+        62
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_201",
+      "kind": "synthetic",
+      "index": 2381,
+      "label": 0,
+      "image_id": "syn:train:2381:syn_s32_f065_v5",
+      "logits": [
+        32,
+        -9,
+        4
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_202",
+      "kind": "synthetic",
+      "index": 2930,
+      "label": 1,
+      "image_id": "syn:train:2930:syn_s38_f076_v1",
+      "logits": [
+        -24,
+        110,
+        -113
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_203",
+      "kind": "synthetic",
+      "index": 733,
+      "label": 2,
+      "image_id": "syn:train:733:syn_s13_f027_v0",
+      "logits": [
+        -9,
+        -4,
+        40
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_204",
+      "kind": "synthetic",
+      "index": 1513,
+      "label": 0,
+      "image_id": "syn:train:1513:syn_s22_f044_v5",
+      "logits": [
+        26,
+        -2,
+        12
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_205",
+      "kind": "synthetic",
+      "index": 74,
+      "label": 1,
+      "image_id": "syn:train:74:syn_s04_f009_v1",
+      "logits": [
+        -10,
+        90,
+        -93
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_206",
+      "kind": "synthetic",
+      "index": 516,
+      "label": 2,
+      "image_id": "syn:train:516:syn_s12_f024_v2",
+      "logits": [
+        5,
+        -8,
+        45
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_207",
+      "kind": "synthetic",
+      "index": 1807,
+      "label": 0,
+      "image_id": "syn:train:1807:syn_s28_f056_v0",
+      "logits": [
+        38,
+        0,
+        -7
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_208",
+      "kind": "synthetic",
+      "index": 318,
+      "label": 1,
+      "image_id": "syn:train:318:syn_s06_f013_v1",
+      "logits": [
+        -15,
+        67,
+        -54
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_209",
+      "kind": "synthetic",
+      "index": 1590,
+      "label": 2,
+      "image_id": "syn:train:1590:syn_s22_f045_v5",
+      "logits": [
+        0,
+        -1,
+        35
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_210",
+      "kind": "synthetic",
+      "index": 2379,
+      "label": 0,
+      "image_id": "syn:train:2379:syn_s32_f065_v5",
+      "logits": [
+        48,
+        -12,
+        -1
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_211",
+      "kind": "synthetic",
+      "index": 2890,
+      "label": 1,
+      "image_id": "syn:train:2890:syn_s37_f075_v3",
+      "logits": [
+        -15,
+        116,
+        -128
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_212",
+      "kind": "synthetic",
+      "index": 2407,
+      "label": 2,
+      "image_id": "syn:train:2407:syn_s33_f066_v1",
+      "logits": [
+        -3,
+        -11,
+        63
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_213",
+      "kind": "synthetic",
+      "index": 1986,
+      "label": 0,
+      "image_id": "syn:train:1986:syn_s28_f057_v4",
+      "logits": [
+        57,
+        -12,
+        -9
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_214",
+      "kind": "synthetic",
+      "index": 396,
+      "label": 1,
+      "image_id": "syn:train:396:syn_s06_f013_v5",
+      "logits": [
+        -7,
+        31,
+        -8
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_215",
+      "kind": "synthetic",
+      "index": 2520,
+      "label": 2,
+      "image_id": "syn:train:2520:syn_s34_f068_v0",
+      "logits": [
+        2,
+        -7,
+        45
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_216",
+      "kind": "synthetic",
+      "index": 2147,
+      "label": 0,
+      "image_id": "syn:train:2147:syn_s29_f059_v1",
+      "logits": [
+        9,
+        -11,
+        35
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_217",
+      "kind": "synthetic",
+      "index": 2281,
+      "label": 1,
+      "image_id": "syn:train:2281:syn_s32_f064_v4",
+      "logits": [
+        -10,
+        51,
+        -43
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_218",
+      "kind": "synthetic",
+      "index": 1993,
+      "label": 2,
+      "image_id": "syn:train:1993:syn_s28_f057_v5",
+      "logits": [
+        1,
+        -3,
+        41
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_219",
+      "kind": "synthetic",
+      "index": 180,
+      "label": 0,
+      "image_id": "syn:train:180:syn_s05_f011_v2",
+      "logits": [
+        90,
+        -21,
+        -28
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_220",
+      "kind": "synthetic",
+      "index": 974,
+      "label": 1,
+      "image_id": "syn:train:974:syn_s16_f032_v1",
+      "logits": [
+        -21,
+        50,
+        -29
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_221",
+      "kind": "synthetic",
+      "index": 2729,
+      "label": 2,
+      "image_id": "syn:train:2729:syn_s36_f073_v1",
+      "logits": [
+        0,
+        -14,
+        39
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_222",
+      "kind": "synthetic",
+      "index": 217,
+      "label": 0,
+      "image_id": "syn:train:217:syn_s05_f011_v5",
+      "logits": [
+        83,
+        -19,
+        -29
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_223",
+      "kind": "synthetic",
+      "index": 2125,
+      "label": 1,
+      "image_id": "syn:train:2125:syn_s29_f059_v0",
+      "logits": [
+        -20,
+        70,
+        -67
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_224",
+      "kind": "synthetic",
+      "index": 1746,
+      "label": 2,
+      "image_id": "syn:train:1746:syn_s26_f053_v2",
+      "logits": [
+        5,
+        1,
+        29
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_225",
+      "kind": "synthetic",
+      "index": 977,
+      "label": 0,
+      "image_id": "syn:train:977:syn_s16_f032_v1",
+      "logits": [
+        66,
+        -14,
+        -14
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_226",
+      "kind": "synthetic",
+      "index": 1157,
+      "label": 1,
+      "image_id": "syn:train:1157:syn_s17_f035_v2",
+      "logits": [
+        -10,
+        22,
+        6
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_227",
+      "kind": "synthetic",
+      "index": 740,
+      "label": 2,
+      "image_id": "syn:train:740:syn_s13_f027_v0",
+      "logits": [
+        -2,
+        -15,
+        43
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_228",
+      "kind": "synthetic",
+      "index": 1829,
+      "label": 0,
+      "image_id": "syn:train:1829:syn_s28_f056_v2",
+      "logits": [
+        46,
+        -5,
+        -7
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_229",
+      "kind": "synthetic",
+      "index": 2172,
+      "label": 1,
+      "image_id": "syn:train:2172:syn_s29_f059_v2",
+      "logits": [
+        -18,
+        48,
+        -21
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_230",
+      "kind": "synthetic",
+      "index": 1108,
+      "label": 2,
+      "image_id": "syn:train:1108:syn_s17_f034_v2",
+      "logits": [
+        -11,
+        -5,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_231",
+      "kind": "synthetic",
+      "index": 2611,
+      "label": 0,
+      "image_id": "syn:train:2611:syn_s34_f069_v3",
+      "logits": [
+        9,
+        5,
+        11
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_232",
+      "kind": "synthetic",
+      "index": 853,
+      "label": 1,
+      "image_id": "syn:train:853:syn_s14_f028_v5",
+      "logits": [
+        -15,
+        57,
+        -42
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_233",
+      "kind": "synthetic",
+      "index": 1592,
+      "label": 2,
+      "image_id": "syn:train:1592:syn_s22_f045_v5",
+      "logits": [
+        3,
+        -5,
+        41
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_234",
+      "kind": "synthetic",
+      "index": 1430,
+      "label": 0,
+      "image_id": "syn:train:1430:syn_s20_f041_v5",
+      "logits": [
+        93,
+        -23,
+        -31
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_235",
+      "kind": "synthetic",
+      "index": 1272,
+      "label": 1,
+      "image_id": "syn:train:1272:syn_s20_f040_v4",
+      "logits": [
+        -10,
+        71,
+        -72
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_236",
+      "kind": "synthetic",
+      "index": 1703,
+      "label": 2,
+      "image_id": "syn:train:1703:syn_s26_f052_v5",
+      "logits": [
+        -1,
+        1,
+        30
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_237",
+      "kind": "synthetic",
+      "index": 1947,
+      "label": 0,
+      "image_id": "syn:train:1947:syn_s28_f057_v2",
+      "logits": [
+        89,
+        -13,
+        -39
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_238",
+      "kind": "synthetic",
+      "index": 2592,
+      "label": 1,
+      "image_id": "syn:train:2592:syn_s34_f068_v4",
+      "logits": [
+        -5,
+        42,
+        -24
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_239",
+      "kind": "synthetic",
+      "index": 1845,
+      "label": 2,
+      "image_id": "syn:train:1845:syn_s28_f056_v2",
+      "logits": [
+        0,
+        -10,
+        43
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_240",
+      "kind": "synthetic",
+      "index": 2926,
+      "label": 0,
+      "image_id": "syn:train:2926:syn_s38_f076_v1",
+      "logits": [
+        25,
+        -8,
+        17
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_241",
+      "kind": "synthetic",
+      "index": 1775,
+      "label": 1,
+      "image_id": "syn:train:1775:syn_s26_f053_v3",
+      "logits": [
+        -10,
+        27,
+        -1
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_242",
+      "kind": "synthetic",
+      "index": 2635,
+      "label": 2,
+      "image_id": "syn:train:2635:syn_s34_f069_v5",
+      "logits": [
+        7,
+        -9,
+        35
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_243",
+      "kind": "synthetic",
+      "index": 1453,
+      "label": 0,
+      "image_id": "syn:train:1453:syn_s22_f044_v1",
+      "logits": [
+        20,
+        -4,
+        20
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_244",
+      "kind": "synthetic",
+      "index": 1844,
+      "label": 1,
+      "image_id": "syn:train:1844:syn_s28_f056_v2",
+      "logits": [
+        -8,
+        43,
+        -24
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_245",
+      "kind": "synthetic",
+      "index": 2067,
+      "label": 2,
+      "image_id": "syn:train:2067:syn_s29_f058_v2",
+      "logits": [
+        -1,
+        -11,
+        61
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_246",
+      "kind": "synthetic",
+      "index": 242,
+      "label": 0,
+      "image_id": "syn:train:242:syn_s06_f012_v0",
+      "logits": [
+        48,
+        -14,
+        3
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_247",
+      "kind": "synthetic",
+      "index": 818,
+      "label": 1,
+      "image_id": "syn:train:818:syn_s14_f028_v1",
+      "logits": [
+        -15,
+        36,
+        -15
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_248",
+      "kind": "synthetic",
+      "index": 2621,
+      "label": 2,
+      "image_id": "syn:train:2621:syn_s34_f069_v5",
+      "logits": [
+        2,
+        -6,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_249",
+      "kind": "synthetic",
+      "index": 1337,
+      "label": 0,
+      "image_id": "syn:train:1337:syn_s20_f041_v1",
+      "logits": [
+        42,
+        -20,
+        20
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_250",
+      "kind": "synthetic",
+      "index": 2553,
+      "label": 1,
+      "image_id": "syn:train:2553:syn_s34_f068_v1",
+      "logits": [
+        -1,
+        31,
+        -17
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_251",
+      "kind": "synthetic",
+      "index": 113,
+      "label": 2,
+      "image_id": "syn:train:113:syn_s05_f010_v5",
+      "logits": [
+        -1,
+        -10,
+        60
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_252",
+      "kind": "synthetic",
+      "index": 1892,
+      "label": 0,
+      "image_id": "syn:train:1892:syn_s28_f056_v4",
+      "logits": [
+        53,
+        7,
+        -37
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_253",
+      "kind": "synthetic",
+      "index": 2903,
+      "label": 1,
+      "image_id": "syn:train:2903:syn_s37_f075_v4",
+      "logits": [
+        -17,
+        60,
+        -52
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_254",
+      "kind": "synthetic",
+      "index": 2565,
+      "label": 2,
+      "image_id": "syn:train:2565:syn_s34_f068_v3",
+      "logits": [
+        3,
+        -6,
+        44
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_255",
+      "kind": "synthetic",
+      "index": 284,
+      "label": 0,
+      "image_id": "syn:train:284:syn_s06_f012_v5",
+      "logits": [
+        38,
+        -9,
+        7
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_256",
+      "kind": "synthetic",
+      "index": 2200,
+      "label": 1,
+      "image_id": "syn:train:2200:syn_s29_f059_v3",
+      "logits": [
+        -19,
+        90,
+        -90
+      ],
+      "argmax": 1
+    },
+    {
+      "id": "tile_257",
+      "kind": "synthetic",
+      "index": 421,
+      "label": 2,
+      "image_id": "syn:train:421:syn_s09_f018_v1",
+      "logits": [
+        -4,
+        -25,
+        49
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_258",
+      "kind": "all_zero",
+      "logits": [
+        2,
+        -18,
+        63
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_259",
+      "kind": "all_255",
+      "logits": [
+        -26,
+        -22,
+        81
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_260",
+      "kind": "noise",
+      "logits": [
+        37,
+        -4,
+        7
+      ],
+      "argmax": 0
+    },
+    {
+      "id": "tile_261",
+      "kind": "checkerboard",
+      "logits": [
+        -9,
+        -16,
+        69
+      ],
+      "argmax": 2
+    },
+    {
+      "id": "tile_262",
+      "kind": "saturation",
+      "first_pixel": {
+        "channel": 10,
+        "before": 700,
+        "after": 127
+      },
+      "logits": [
+        35,
+        -13,
+        22
+      ],
+      "argmax": 0
+    }
+  ]
+}

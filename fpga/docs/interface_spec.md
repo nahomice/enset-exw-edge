@@ -9,7 +9,10 @@
 
 From repo root: `.\.venv\Scripts\python.exe scripts/export_hw_files.py --all`.
 For replacement weights append `--model "results/<run>/model.tflite"`. Repeat with
-`--check` to regenerate in memory and compare every byte. Use `--all` for releases.
+`--check` to regenerate model-derived memories/table in memory and compare them
+against disk, and to validate the existing golden-vector index hash and staged
+Android model. It does not rerun golden inference; use `--all` to rebuild vectors
+for releases.
 The default is CB12. The Android asset is a byte copy. The manifest is written last.
 
 Under `fpga/sim/vectors/`, read `layer_order` in order. `L00` is the first compute op;
@@ -47,6 +50,23 @@ Padding: SAME; padded positions contribute zero after zero-point subtraction.
 
 ## Registers
 See `fpga/hps/driver/fpga_regs.h` (base 0xFF200000, lightweight HPS-to-FPGA bridge).
+
+### Avalon-MM platform adapter (`fpga/rtl/tilecnn_mm.sv`)
+
+`tilecnn_mm.sv` wraps `tilecnn_top` for a single-clock Platform Designer system.
+Its 3-bit CSR word address (4-byte offsets 0,4,8,12,16,20,24) matches the byte
+offsets above: version, control, status, source address, tile count, destination
+address, cycle count. It uses a 32-bit Avalon-MM master with byte addresses, one
+outstanding read and no bursts. Source/destination addresses must be 4-byte
+aligned; the count must be 1..4095; overflow and overlapping input/output ranges
+are rejected at start. Each input tile is 27,648 bytes (96x96x3 signed HWC);
+each output tile is 4 bytes with three signed logits in the low bytes and a zero
+pad byte. Busy time includes memory stalls.
+
+This wrapper passed a synthetic two-tile testbench (`tb_tilecnn_mm`, variable read
+latency and wait states) in Verilator. It is **not yet integrated in Platform
+Designer**, not memory/DMA-coherency tested and not run on the DE1-SoC; the HPS
+driver remains untested on hardware.
 
 ## Acceptance tests (in order)
 1. `tb_requantize` and `tb_mac_unit`: PASS.

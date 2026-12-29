@@ -64,6 +64,7 @@ android/local.properties
 android/**/*.apk
 android/**/*.aab
 android/app/src/main/assets/*.tflite
+android/parity/out/
 .idea/
 data_npy/
 /fix_arg.py

@@ -256,3 +256,204 @@ Commands: `python scripts/run_b7_parity.py --model-dir results/f_series --images
   already frozen 1% and 5% synthetic-validation caps, including achieved leaf
   false-positive rate. Use saved results only. Do not select a new cutoff from
   these measurements.
+
+### L1 outcomes — 2026-12-27
+
+**internal ablation, no claim of lifetime independence**
+
+`scripts/train_leaf_l1.py` completed all three seeds on the frozen F-series leaf
+partitions (1,827 training images; 200 Enset and 256 banana validation images).
+Validation loss chose stopping; the validation images therefore informed the
+reported numbers and are not an independent test.
+
+| Seed | Epochs | Enset AUC | Banana AUC | Enset macro-F1 | Banana macro-F1 |
+|---|---:|---:|---:|---:|---:|
+| 0 | 13 | .8254 | .8128 | .7525 | .6535 |
+| 1 | 23 | .8561 | .8675 | .7778 | .7110 |
+| 2 | 15 | .8790 | .7922 | .7850 | .6606 |
+
+Artifacts: `results/leaf_l1/seed_{0,1,2}/report.json`. This is a leaf-only
+control, not a candidate for the farm-wide system.
+
+### V3 synthetic, strong augmentation — 2026-12-27
+
+**synthetic only; no field claim**
+
+`data/data_npy_v3` has five rendered styles and 60 disjoint sites (train 24,
+val 6, val_shift 12, test 6, test_shift 12). V1 still passes the new group/site
+check; V2 fails on site 4 (`train` versus `val_shift`). The old strong
+augmentation batch-shape defect was fixed and covered by
+`tests/test_npy_regression.py`.
+
+One seed (`base`, seed 0, up to 25 epochs, stopped after 13) completed at
+`results/v3_strong/base/report.json`. Reference INT8 tile metrics at the
+argmax decision:
+
+| Tile split | Macro-F1 | EXW recall | EXW precision | EXW AUC |
+|---|---:|---:|---:|---:|
+| val | .9521 | .9455 | .8254 | .9976 |
+| val_shift | .8171 | .5645 | .8750 | .9736 |
+| test | .9352 | .8889 | .7500 | .9954 |
+| test_shift | .9324 | .9121 | .7685 | .9891 |
+
+At the frozen synthetic-validation farm cutoff, `val_shift` sensitivity was
+9/15 with specificity 25/25; `test` was 14/15 with specificity 25/25;
+`test_shift` was 15/15 with specificity 24/25 (one false alarm). Golden/model
+agreement was bit-exact and optimized-kernel maximum difference was 1 LSB.
+There is no matched V1/V2 comparison, so this run does not establish an
+augmentation effect. The 6/15 `val_shift` misses limit any robustness claim.
+
+### B7 corrected outcomes — 2026-12-27
+
+**internal exploratory view; labels not expert-confirmed; one proxy site**
+
+`scripts/run_b7_parity.py --out results/b7_v2` completed 12 models (A0–A3,
+three seeds) on six eligible views from `real_farm`: IDs 27–29 are AI-drafted
+`other_condition`; IDs 30–32 are `presumed_healthy`. IDs 2 and 41 were excluded
+because they are in F-series training. All comparisons used SHA-verified input
+tiles, each candidate model's frozen 1%-cap probability cutoff, and dequantized
+softmax output. Alerts are out of 18 model-image pairs per arm:
+
+| Arm | Other-condition alerts | Presumed-healthy alerts |
+|---|---:|---:|
+| A0 (F01–03) | 8/9 | 6/9 |
+| A1 (F04–06) | 9/9 | 9/9 |
+| A2 (F07–09) | 0/9 | 0/9 |
+| A3 (F10–12) | 0/9 | 0/9 |
+
+Artifacts: `results/b7_v2/b7_results.json` and 72 heatmaps. A2 and A3 remained
+silent on these six views. This is **not** an estimate of real false-positive
+or false-negative rate: the healthy labels are unconfirmed, there are nearly no
+independent capture groups, and no real EXW-positive wide-view image is present.
+
+### A3 versus real_v1 sensitivity audit — 2026-12-27
+
+**paired validation comparison; conditional on frozen cutoffs**
+
+`scripts/audit_sensitivity.py` used saved reports, predictions, models and
+seed-paired bootstrap draws only. No threshold was refit. Intervals are paired
+three-seed/group bootstrap 95% intervals; `A3` and `real_v1` use the same
+bootstrap resampling plan within each seed. Differences are `real_v1 - A3`
+in percentage points.
+
+| Domain / metric | Cap | A3 | real_v1 | Delta pp [95% CI] |
+|---|---:|---:|---:|---|
+| val EXW recall | 1% | 80.60 | 79.10 | -1.49 [-14.45, 14.58] |
+| val EXW recall | 5% | 95.52 | 96.52 | +1.00 [-1.23, 3.79] |
+| val_shift EXW recall | 1% | 54.79 | 52.05 | -2.74 [-26.67, 16.00] |
+| val_shift EXW recall | 5% | 75.34 | 82.19 | +6.85 [-4.55, 20.78] |
+| Enset leaf EXW recall | 1% | 89.33 | 66.33 | -23.00 [-32.72, -13.62] |
+| Enset leaf EXW recall | 5% | 97.33 | 91.67 | -5.67 [-11.00, -1.32] |
+| Enset leaf FPR | 1% | 47.33 | 23.33 | -24.00 [-49.46, -4.13] |
+| Soil background FPR | 1% | 2.96 | 0.16 | -2.80 [-7.01, 0.00] |
+| Soil background FPR | 5% | 8.10 | 1.40 | -6.70 [-20.00, -0.36] |
+
+Artifacts: `results/sensitivity_audit/summary.json`,
+`results/sensitivity_audit/operating_points.png`. `real_v1` reduced Enset-leaf
+recall and Enset-leaf false positives; synthetic-shift differences are
+uncertain. These findings do not validate real-data deployment, and `real_v1`
+remains quarantined pending an independent confirmed cohort.
+
+### RTL and timing sign-off — 2026-12-27
+
+**simulation only; virtual FPGA pins**
+
+- Verilator 5.020 on WSL completed all 263 SHA-verified tiles:
+  `64,299,029` layer-comparison bytes across `2,893` layer checks and 263
+  end-to-end runs, all with `873,829` cycles and zero mismatches or class
+  disagreements. Report: `fpga/sim/out/full_p8/report.json`.
+- Isolated 50 MHz Quartus 18.1 trial after the 16-word config-memory alignment:
+  Slow 85C `54.12 MHz`, Slow 0C `53.44 MHz`; worst setup slack `+1.286 ns`,
+  worst hold `+0.123 ns`; 1,790 ALMs, 1,402 registers, 213 M10K blocks,
+  1,323,704 memory bits, 24 DSPs. Fitter and Timing Analyzer completed
+  successfully; only the expected unconstrained-pin critical warning remains.
+  This is not a board measurement.
+- Avalon-MM adapter `fpga/rtl/tilecnn_mm.sv` passed a synthetic two-tile bus
+  test (`tb_tilecnn_mm`): 2,306 response wait states, 1,805,270 cycles, zero
+  mismatches. Platform Designer integration, DDR addressing and HPS driver
+  operation remain untested on hardware.
+
+### Android full build and emulator check — 2026-12-27
+
+See `android/parity/D1.md`. Clean build of `assembleDebug`,
+`assembleRelease`, `assembleDebugAndroidTest` and `test` passed; the debug,
+release and debug-test APKs were produced. Debug and release assets match
+CB12 (`00301c55…638f3e6`). Seven unit tests passed in each of debug and
+release variants. `lintDebug` passed with three warnings (deprecated
+`android.media.ExifInterface`, missing backup rules, missing application icon).
+On an API 37 x86_64 emulator, three of four connected tests passed and
+`physicalPhoneOnly` was skipped. No physical Galaxy A13 was connected, so
+latency/energy measurements remain pending.
+
+### Android small-model app, parity and emulator UI — 2026-12-29
+
+**emulator and simulation evidence only; no physical-phone or field claim**
+
+- `scripts/export_android_model.py --check` passed for
+  `results/models_comparison/small/model_seed0_int8.tflite`: `tilecnn_small`, seed 0,
+  29,483 parameters, 52,912 bytes, SHA-256
+  `4781d760dd7359fbd3d5afcbb60efbf867c3bfafd93449d5883c0135369a45db`; 263 fixtures,
+  3,156 layer checks, 0 mismatches. `OperatingPoint` binds only this SHA to tile
+  `P >= 0.50` and strict `R > 0.05`; an unknown SHA yields heatmap-only mode.
+- `SceneRgb.fit` keeps photos with long side `<= 1920` at native resolution and
+  downscales larger photos to long side 1920 (no upscaling); the frozen 960
+  `resize` stays for regression. Python/Kotlin tiler fixture: 10 scenes, 1,938
+  coordinates, 47 SHA checks (`android/parity/D2.md`).
+- `assembleDebug`, `assembleRelease`, `assembleDebugAndroidTest`,
+  `testDebugUnitTest` (8 tests: 3 Tiler, 2 OperatingPoint, 3 SceneRgb) and
+  `lintDebug` (0 errors, 38 warnings) passed. Debug and unsigned release APKs
+  contain the STORED 52,912-byte small model with the SHA above; no INTERNET
+  permission is declared. Full APK hashes are in `android/parity/D1.md`.
+- `run_parity.py --serial emulator-5554` passed on the API 37 x86_64 emulator
+  (`sdk_gphone64_x86_64`, CPU with XNNPACK requested, 2 threads):
+  `GoldenParityTest` `OK (2 tests)`; all 263 tiles had maximum absolute difference
+  1 LSB, 0 outside 2 LSB, 0 argmax disagreements; all eight EXIF orientations
+  passed; `--recheck` passed. A full instrumentation run reported 4 cases,
+  3 passed and the physical-phone-only benchmark skipped as designed
+  (`android/parity/D4.md`).
+- `run_phone --avd Medium_Phone_API_37.0` passed `BenchmarkInputsTest`
+  (`OK (1 test)`, 35.0 s instrumentation time) for 64 tiles and three 266-tile
+  scenes; the 12 host benchmark tests passed, for 77 Python tests total
+  (65 core + 12 benchmark host; `android/benchmark/D5.md`).
+- The offline UI was walked through on the API 37 emulator: Home empty/recent,
+  Scan, Processing, Result heatmap with Original toggle (legend hidden in
+  Original), History list/reload/clear/empty and About. On `sample1.png`
+  (`651 x 471` px) the app showed 117 tiles, 19/117 flagged (`16.2%`), 6 clusters
+  and `10.7 s`. That time is an emulator wall-clock example, not a phone benchmark.
+- Still pending: physical Galaxy A13 parity/latency/battery, independent field
+  labels and any field-accuracy claim, and release signing.
+
+### Android v0.4.0 whole-photo screening audit — 2026-12-29
+
+The previous `tilecnn_small` build marked 220/266 tiles (82.7%) on the supplied
+synthetic healthy scene and 120/266 (45.1%) on the EXW-cue scene. The development
+comparison screened 16 saved INT8 models on 100 independently generated farms
+across five styles, with a paired saturation stress test (×1.35). The two
+supplied scenes were used as development regressions only. The unmodified
+small-model rule cleared 50/50 negatives at native color and 21/50 under stress.
+
+The exported profile is `real_v1_s0_scene_v1`, using the archived `real_v1`
+seed-0 model. On the inference copy only, it adjusts sampled mean saturation
+toward 0.46, limiting upward gain to 1.35. Tiles are marked at `P >= 0.60`;
+the app suggests inspection at strict `R > 0.025`. The first 200-farm audit
+of the earlier, down-only normalization got 183/200 correct but missed 16/99
+positives. That finding informed the gain change. The shipped profile was
+then evaluated on another 300 freshly generated farms (one view per farm;
+149 positive, 151 negative), with no real holdout opened.
+
+| Final synthetic audit (CPU, packaged INT8 profile) | Correct | Flagged positives | Correctly cleared negatives |
+|---|---:|---:|---:|
+| Native colors | 286/300 (95.3%) | 135/149 (90.6%) | 151/151 (100%) |
+| Paired saturation ×1.35 | 287/300 (95.7%) | 136/149 (91.3%) | 151/151 (100%) |
+
+The native shaded style had 24/30 positive recall. The second row uses the
+same farms under a color shift and is not another independent sample. Accuracy
+is binary whole-photo agreement on this generator and class mix, not disease
+diagnostic accuracy. On the API 37 emulator, the healthy example was below
+the inspection cutoff at 4/266 (1.5%); the EXW-cue example was above it at
+20/266 (7.5%). Tile parity was within 1 LSB on all 263 fixtures.
+
+Reproduce from the repository root with `scripts/export_android_model.py
+--check` and `scripts/compare_android_scenes.py --final-audit` in the project
+Python environment. The experiment requires no real photos. The older
+development screen can be replayed with `--development <example-directory>`.

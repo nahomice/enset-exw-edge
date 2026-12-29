@@ -3,10 +3,21 @@ package et.edu.aau.exw
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class SceneRgbTest {
+    @Test fun colorNormalizationMatchesAuditPixelsWithoutChangingOriginal() {
+        val vivid = SceneRgb(5, 5, IntArray(25) { 0xffc86432.toInt() })
+        val muted = SceneRgb(5, 5, IntArray(25) { 0xffc8b4a0.toInt() })
+        val gray = SceneRgb(1, 1, intArrayOf(0xff888888.toInt()))
+        assertEquals(0xffc88b6c.toInt(), vivid.forInference(0.46, 1.35).pixels.last())
+        assertEquals(0xffc8ad92.toInt(), muted.forInference(0.46, 1.35).pixels.last())
+        assertEquals(0xffc86432.toInt(), vivid.pixels.last())
+        assertSame(gray, gray.forInference(0.46, 1.35))
+    }
+
     @Test fun matchesPythonCoordinatesAndSignedTileHashes() {
         val rows = checkNotNull(javaClass.getResourceAsStream("/tiler.txt"))
             .bufferedReader().use { it.readLines() }.filterNot { it.startsWith("#") }
@@ -45,11 +56,30 @@ class SceneRgbTest {
         }
     }
 
+    @Test fun fitKeepsSmallPhotosAndCapsLargePhotosWithoutUpscaling() {
+        val pattern = { y: Int, row: IntArray ->
+            for (x in row.indices) row[x] = (255 shl 24) or ((x + y) and 255 shl 16) or ((2 * x) and 255 shl 8) or ((3 * y) and 255)
+        }
+        val small = SceneRgb.fit(651, 471, pattern)
+        assertEquals(651, small.width)
+        assertEquals(471, small.height)
+        val expected = (255 shl 24) or (((650 + 470) and 255) shl 16) or
+            (((2 * 650) and 255) shl 8) or ((3 * 470) and 255)
+        assertEquals(expected, small.pixels.last())
+        val exact = SceneRgb.fit(1920, 960) { y, row -> java.util.Arrays.fill(row, y) }
+        assertEquals(1920, exact.width)
+        assertEquals(960, exact.height)
+        val large = SceneRgb.fit(3840, 2160) { _, _ -> }
+        assertEquals(1920, large.width)
+        assertEquals(1080, large.height)
+    }
+
     @Test fun rejectsIncompleteTilesAndNarrowScenes() {
         val bmp = SceneRgb(96, 96, IntArray(96 * 96))
         assertThrows(IllegalArgumentException::class.java) {
             bmp.writeTile(0, 1, ByteBuffer.allocate(SceneRgb.TILE_BYTES))
         }
         assertThrows(IllegalArgumentException::class.java) { SceneRgb.resize(960, 95) { _, _ -> } }
+        assertThrows(IllegalArgumentException::class.java) { SceneRgb.fit(960, 95) { _, _ -> } }
     }
 }

@@ -1,0 +1,33 @@
+{
+  "schema": "exw-phone-v1",
+  "model_sha256": "2982b5d703c9e8616b878d373942476df3cfb278e715b0d285891835ae14a8aa",
+  "cache_sha256": "2fa1e22c6b39dff378e667f5d3a4d560710b19fd7b0660e90f031c832b93af50",
+  "input_sha256": "85a8a277db895e35f1386ff7ab943725c07eb49d0b7f175e1ed575bd82902cf1",
+  "first_tiles": 64,
+  "prefix_sha256": "53c85161b0ab63b84f66e5e7cb79221f46928d73e12825734f60e3a911668ecb",
+  "scenes_sha256": "d0415d8b398f08dd5e349fe88a5deeb0c991cac4a090eeca403b0b6a7369772d",
+  "width": 960,
+  "height": 720,
+  "tile_size": 96,
+  "stride": 48,
+  "scenes": [
+    {
+      "id": "syn:farm_val:0:farm_val:site10000",
+      "count": 266,
+      "rgb_sha256": "3e95ebfc08de2f874d384e56b2df7ce0a32524a353583f27705674f5f1fea8b9",
+      "tiles_sha256": "5e2e2edd8c45b3a16c53e6c9d90b1d1757f51b44bc0ad48dcbbfc489a4883b97"
+    },
+    {
+      "id": "syn:farm_val:1:farm_val:site10001",
+      "count": 266,
+      "rgb_sha256": "a01894ffe1d7d9a361a77d6211acdcc37786c28ef688ed3760a8bee05b58a7fe",
+      "tiles_sha256": "ebf67e20ed192624646dd26dc0dfde06fda2047a17c519f0a7c3ae464bb5fa0e"
+    },
+    {
+      "id": "syn:farm_val:2:farm_val:site10002",
+      "count": 266,
+      "rgb_sha256": "4f6c22d3c98ba4737fcff35f10e2e42a6d703134c538352cc494c78a4470cd71",
+      "tiles_sha256": "cf8a18d2a9c8a79c0cfe8e309751ee9e08a1a4d223df2ed4ee807e49a97d69db"
+    }
+  ]
+}

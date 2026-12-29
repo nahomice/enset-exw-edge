@@ -7,8 +7,24 @@ accelerator and hardware benchmark).
 BSc thesis, Addis Ababa University, School of Electrical and Computer Engineering (CTBE).
 Students: Nahom Wondale Habtamu, Yoseph Alene Abegaz. Advisor: Dr. Biniam T. Gebru.
 
-> **Data status.** No real wide-view images yet. Everything under `data/synthetic` is **synthetic (Tier 0)** and is
-> used **only** to test the pipeline and the hardware path. Synthetic results are never field-accuracy claims.
+> **Data status (2026-12-27).** 59 real wide-view photos are held only in local,
+> git-ignored storage; no real images or derived datasets are tracked. The
+> 22-image final holdout is checksum-protected and unlabeled. All 69 candidate
+> rows in the latest batch audit are quarantined pending expert review
+> (historical split exposure, conflicting labels or missing metadata), and no
+> independent expert-confirmed EXW-positive wide-view cohort exists yet.
+> Everything currently reported is **synthetic (Tier 0)** or explicitly
+> exploratory; synthetic results are never field-accuracy claims.
+
+**Verification snapshot (2026-12-29, simulation/emulator only):** 77 Python tests
+pass (65 core + 12 Android benchmark-host checks); Verilator checks all 263 tiles
+(0 mismatches); isolated Quartus meets 50 MHz. Android v0.4.0 ships
+`real_v1` seed 0 (`tilecnn_base`, 49,827 parameters, 77,384 bytes, SHA-256
+`2982b5d7…e14a8aa`); debug/release builds, 11 JVM tests, 263-tile emulator parity
+(max 1 LSB, 0 tiles over 2 LSB, 0 class disagreements) and the multi-screen offline
+UI walkthrough pass, with `lintDebug` at 0 errors / 38 warnings. Physical Galaxy A13
+and DE1-SoC measurements, independent real labels and user interviews remain
+pending. Details: `docs/EXPERIMENT_LOG.md`, `android/parity/D1.md` and `D4.md`.
 
 ## What the system does
 
@@ -16,8 +32,12 @@ Students: Nahom Wondale Habtamu, Yoseph Alene Abegaz. Advisor: Dr. Biniam T. Geb
 wide-view photo --> overlapping 96x96 tiles (stride 48) --> INT8 tile CNN --> P(EXW-suspect) per tile
                 --> heat map + clusters + farm risk score R = N_flagged / N  --> "flag for expert inspection"
 ```
-One INT8 `.tflite` file is the **golden model**: the phone runs it, the FPGA memory files are generated from it, and
-`exw.golden` reproduces it **bit for bit** in NumPy (checked by `pytest`).
+The shipped Android profile pairs `real_v1` seed 0 INT8 with bounded color normalization and a photo-level
+inspection cutoff. A held-out synthetic audit of the packaged model and rule scored **286/300 (95.3%)**
+on whole photos: **135/149 positive scenes flagged**, **151/151 negatives cleared**. See the
+[Android guide](android/README.md) for the rule and the [experiment log](docs/EXPERIMENT_LOG.md) for
+limits and reproduction. `scripts/export_android_model.py` stages the Android model and fixtures;
+the FPGA memory files use the archived CB12 bit-exact export.
 
 ## Edge Architecture Family & Benchmark
 
@@ -32,7 +52,8 @@ We provide a family of 6 depthwise-separable CNN edge architectures (`< 200k` pa
 | `tilecnn_k5` (5×5 DW) | 53,667 | 14.90 | 79.1 KB | 94.11% | 90.77% | 0.950 | 0.26 ms | PASS |
 | `tilecnn_deep` (5 stages) | 70,539 | 11.69 | 102.2 KB | 92.75% | 84.24% | 1.000 | 0.20 ms | PASS |
 
-> **Recommendation**: `tilecnn_small` (29k params, ~52 KB) is the primary edge deployment target, maintaining the highest out-of-domain shift robustness (94.52% F1) with minimal latency and 12-layer bit-exact FPGA export.
+> `tilecnn_small` led the architecture comparison on its synthetic tile shift test (94.52% F1).
+> The Android profile was selected separately on whole-scene performance and known photo regressions.
 
 Train all architectures sequentially:
 ```bash
@@ -64,7 +85,7 @@ Outputs go to `results/smoke/` (`report.json`, `figures/heatmaps_*.png`, `model_
 | `src/exw/eval/` | tile and farm metrics, farm-grouped bootstrap CIs, latency benchmark |
 | `scripts/` | `prepare_data`, `train`, `evaluate`, `export_fpga`, `ingest_real`, `run_ablation.sh`, `make_requant_vectors`, `compare_rtl_outputs`, `check_env` |
 | `fpga/` | `rtl/` (SystemVerilog), `tb/`, `sim/`, `quartus/`, `hls/`, `hps/` (ARM side), `docs/` |
-| `android/` | Kotlin app (`app/`), `benchmark/` protocol and log, `parity/` check against Python |
+| `android/` | multi-screen offline Kotlin app (`app/`), `benchmark/` protocol and log, `parity/` fixtures and emulator checks |
 | `docs/` | plan, data protocol, architecture, experiment log, defense checklist, results template, risks, glossary, thesis outline, `user_needs/`, `meetings/`, `slides/`, `figures/` |
 | `results/` | run outputs (git-ignored; see its README) |
 

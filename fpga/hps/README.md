@@ -7,6 +7,7 @@ hps/
   driver/run_batch.c        skeleton: load tiles to DDR3, start accelerator, read logits, time it
   arm_baseline/README.md    INT8 inference on the Cortex-A9 only (the fair CPU baseline)
   platform_designer/        add the generated .qsys / .sopcinfo here when it exists
+  ../rtl/tilecnn_mm.sv      Avalon-MM adapter (2-tile Verilator bench pass; no board test yet)
 ```
 
 Work order
@@ -14,4 +15,8 @@ Work order
 2. ARM baseline first: run the same INT8 `.tflite` and the same tiles on the A9; this is the number the FPGA must beat
    (or not: report it honestly either way).
 3. Platform Designer: HPS + lightweight AXI bridge (control registers) + a DMA/mSGDMA or HPS-to-FPGA bridge for tiles.
+   `fpga/rtl/tilecnn_mm.sv` provides the Avalon-MM register/data adapter; Platform
+   Designer integration, memory-coherency checks and the `.qsys` export are pending.
 4. Replace the placeholder in `driver/run_batch.c` with real memory mapping (`/dev/mem` + `mmap`).
+   `fpga_regs.h` matches the byte offsets exposed by `tilecnn_mm.sv`; the compiled
+   driver and adapter bench have not been run against hardware.

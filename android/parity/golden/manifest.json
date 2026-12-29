@@ -1,0 +1,45 @@
+{
+  "schema": "exw-android-model-v1",
+  "source": "results/real_v1/seed_0/model.tflite",
+  "profile": "real_v1_s0_scene_v1",
+  "model_name": "tilecnn_base",
+  "seed": 0,
+  "params": 49827,
+  "model_sha256": "2982b5d703c9e8616b878d373942476df3cfb278e715b0d285891835ae14a8aa",
+  "model_bytes": 77384,
+  "metrics": {
+    "val_int8_macro_f1": 0.8379773458351437,
+    "val_shift_int8_macro_f1": 0.8890201363709759,
+    "enset_int8_macro_f1": 0.7210891343436938,
+    "banana_int8_macro_f1": 0.6235840361514122
+  },
+  "decision": {
+    "mean_saturation_cap": 0.46,
+    "max_gain": 1.35,
+    "tile_threshold": 0.6,
+    "farm_threshold": 0.025,
+    "rule": "tile flagged when P(EXW) >= 0.600000; inspection suggested when R > 0.025000",
+    "source": "scripts/compare_android_scenes.py --development / --check-muted"
+  },
+  "input": {
+    "shape": [
+      1,
+      96,
+      96,
+      3
+    ],
+    "dtype": "int8",
+    "scale": 0.0078125,
+    "zero_point": 0
+  },
+  "vectors": {
+    "index": "vectors.json",
+    "sha256": "37191f77ae37698ee94b7763f1e15dd42c2e6d8b321b1046a861b56f991e621b",
+    "count": 263,
+    "seed": 0
+  },
+  "benchmark": {
+    "index": "bench_index.json",
+    "sha256": "3b1210d321b0ba759232e283d8e5c3e3a02e3e86ca697ddb3a05571877d38c2f"
+  }
+}

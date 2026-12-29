@@ -1,11 +1,143 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">EXW Scout</string>
-    <string name="pick_image">Choose farm photo</string>
-    <string name="analyzing">Analyzing…</string>
-    <string name="photo_error">Choose a readable, wider photo that can fit at least one full tile.</string>
-    <string name="uncalibrated">Heatmap only. No validated thresholds for this model.</string>
-    <string name="result_flagged">FLAG for expert inspection</string>
-    <string name="result_clear">No flag (this is not a diagnosis)</string>
-    <string name="disclaimer">Screening aid only. An expert must confirm any flagged area.</string>
+    <string name="offline_badge">OFFLINE</string>
+    <string name="back">Back</string>
+    <string name="title_home">EXW Scout</string>
+    <string name="subtitle_home">Offline enset field screening</string>
+    <string name="title_scan">New scan</string>
+    <string name="subtitle_scan">Processed on this device</string>
+    <string name="title_processing">Analyzing</string>
+    <string name="subtitle_processing">Local inference running</string>
+    <string name="title_result">Result</string>
+    <string name="subtitle_result">Screening, not a diagnosis</string>
+    <string name="title_history">History</string>
+    <string name="subtitle_history">Stored only on this phone</string>
+    <string name="title_about">About</string>
+    <string name="subtitle_about">Model, limits and privacy</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_history">History</string>
+    <string name="nav_about">About</string>
+
+    <string name="home_eyebrow">FIELD SCREENING · ON-DEVICE</string>
+    <string name="home_title">See the field clearly.</string>
+    <string name="home_body">Screen a wide-view enset photo for possible bacterial wilt signal. Nothing is uploaded.</string>
+    <string name="home_analyze">Analyze a photo</string>
+    <string name="home_last_scan">LAST SCAN</string>
+    <string name="home_last_empty">No scans yet. Pick or take a wide-view photo to begin.</string>
+    <string name="home_last_meta">R %1$.1f%% · %2$d flagged tiles · %3$s</string>
+    <string name="home_how_it_works">HOW IT WORKS</string>
+    <string name="home_step_one_title">Frame the whole mat</string>
+    <string name="home_step_one_body">Include several plants in even daylight.</string>
+    <string name="home_step_two_title">Scan on this phone</string>
+    <string name="home_step_two_body">Overlapping 96 × 96 tiles are scored locally.</string>
+    <string name="home_step_three_title">Review flagged areas</string>
+    <string name="home_step_three_body">The overlay guides an expert check; it is not a diagnosis.</string>
+    <string name="home_model_card_title">On-device model</string>
+    <string name="home_model_line">%1$s INT8 · %2$d params · %3$d KB</string>
+    <string name="home_model_note">Research prototype. No independent field-accuracy claim.</string>
+    <string name="home_model_link">Model details →</string>
+
+    <string name="scan_title">Photograph the whole mat</string>
+    <string name="scan_body">Step back so several enset plants fill the frame. Avoid close-ups of a single leaf.</string>
+    <string name="scan_viewfinder_title">Whole mat, clear daylight</string>
+    <string name="scan_viewfinder_body">Keep the camera steady and wait for focus before shooting.</string>
+    <string name="scan_tip_one">Include the whole plant and nearby plants</string>
+    <string name="scan_tip_two">Use even daylight; avoid deep shadows and blur</string>
+    <string name="scan_tip_three">Keep the frame wide, not a leaf close-up</string>
+    <string name="scan_take_photo">Take photo</string>
+    <string name="scan_choose_gallery">Choose from gallery</string>
+    <string name="scan_privacy">Photos stay on this device. The app has no internet permission.</string>
+    <string name="scan_error_camera">No camera app is available on this device.</string>
+    <string name="scan_error_camera_title">Camera unavailable</string>
+    <string name="scan_error_gallery">No gallery app is available on this device.</string>
+    <string name="scan_error_gallery_title">Gallery unavailable</string>
+
+    <string name="processing_title">Analyzing on this device</string>
+    <string name="processing_preparing">Preparing photo…</string>
+    <string name="processing_detail">96 × 96 tiles · %1$s INT8 · up to 1920 px</string>
+    <string name="processing_scoring">Scoring %1$d of %2$d tiles…</string>
+    <string name="processing_saving">Saving result…</string>
+    <string name="processing_privacy">No network connection is used.</string>
+    <string name="processing_error_title">Could not analyze this photo</string>
+    <string name="processing_error_body">Choose a readable photo with at least one full 96 × 96 tile.</string>
+    <string name="processing_try_again">Try again</string>
+    <string name="processing_back">Choose another photo</string>
+
+    <string name="result_heatmap">Heatmap</string>
+    <string name="result_original">Original</string>
+    <string name="result_legend">Heatmap: stronger red = higher P(EXW-suspect)</string>
+    <string name="result_image_meta">%1$d × %2$d px · %3$d tiles · %4$s INT8</string>
+    <string name="result_flagged_title">Inspection suggested</string>
+    <string name="result_flagged_body">Some regions scored above the tile threshold. Have an expert check the marked areas in the field.</string>
+    <string name="result_clear_title">No strong signal</string>
+    <string name="result_clear_body">The share of marked tiles did not exceed the inspection cutoff. This does not rule out disease.</string>
+    <string name="result_uncalibrated_title">Heatmap only</string>
+    <string name="result_uncalibrated_body">No decision profile matches this model. Use the overlay as a visual aid only.</string>
+    <string name="result_metrics_title">SCREENING METRICS</string>
+    <string name="result_metric_risk">Risk score R</string>
+    <string name="result_metric_flagged">Flagged tiles</string>
+    <string name="result_metric_clusters">Clusters</string>
+    <string name="result_metric_time">Analysis time</string>
+    <string name="result_flag_fraction">%1$d / %2$d</string>
+    <string name="result_risk_percent">%1$.1f%%</string>
+    <string name="result_time_seconds">%1$.1f s</string>
+    <string name="result_time_ms">%1$d ms</string>
+    <string name="result_rule_note">A tile is marked at P(EXW) ≥ %1$.3f. Inspection is suggested when R &gt; %2$.2f%%.</string>
+    <string name="result_top_title">Highest-scoring tiles</string>
+    <string name="result_top_body">Top three tile probabilities before filtering.</string>
+    <string name="result_top_rank">Region %1$d</string>
+    <string name="result_top_prob">P %1$.2f</string>
+    <string name="result_disclaimer_title">Screening aid, not a diagnosis</string>
+    <string name="result_disclaimer_body">This score is a research output. Yellow or dry leaves, soil and distant background can trigger flags. An expert must confirm any marked area.</string>
+    <string name="result_model_line">Model %1$s INT8 · build %2$s</string>
+    <string name="result_again">Analyze another photo</string>
+    <string name="result_done">Done</string>
+    <string name="result_not_saved">Result shown, but it could not be saved to history.</string>
+
+    <string name="history_title">Recent scans</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$d scan stored locally</item>
+        <item quantity="other">%1$d scans stored locally</item>
+    </plurals>
+    <string name="history_clear">Clear all</string>
+    <string name="history_empty_title">Nothing here yet</string>
+    <string name="history_empty_body">Finished scans appear here with their overlay and risk score. Up to 20 are kept on this phone.</string>
+    <string name="history_start_scan">Start a scan</string>
+    <string name="history_item_meta">R %1$.1f%% · %2$d of %3$d tiles · %4$d clusters</string>
+    <string name="history_clear_title">Clear scan history?</string>
+    <string name="history_clear_message">This removes locally stored scans and images from this phone. It cannot be undone.</string>
+    <string name="history_clear_confirm">Clear</string>
+    <string name="history_cleared">Local scan history cleared</string>
+    <string name="history_open_failed">This saved scan could not be opened.</string>
+
+    <string name="about_model_eyebrow">MODEL ON THIS DEVICE</string>
+    <string name="about_model_name">%1$s · INT8</string>
+    <string name="about_model_stats">%1$d parameters · %2$d KB · 96 × 96 input</string>
+    <string name="about_model_body">A compact depthwise-separable CNN scores 96 × 96 image tiles. This real_v1 model adds real healthy-leaf negatives to the synthetic training mix and is the current on-device demo model.</string>
+    <string name="about_metric_val" formatted="false">Synthetic photo accuracy: 95.3%</string>
+    <string name="about_metric_test">EXW-positive scenes flagged: 135 of 149</string>
+    <string name="about_metric_shift">Negative scenes correctly cleared: 151 of 151</string>
+    <string name="about_metric_note">CPU audit of the packaged INT8 model and decision rule on 300 generated farm photos. Field accuracy is unknown.</string>
+    <string name="about_sha">SHA-256 %1$s</string>
+    <string name="about_decision_title">How a photo is scored</string>
+    <string name="about_decision_step_one">1. The photo is EXIF-rotated. Photos up to 1920 px on the long side are kept at native size; larger ones are downscaled.</string>
+    <string name="about_decision_step_two">2. Overlapping 96 × 96 tiles (stride 48) are scored locally by the INT8 model.</string>
+    <string name="about_tile_rule">3. A tile is marked when P(EXW-suspect) ≥ %1$.3f.</string>
+    <string name="about_farm_rule">4. Risk R = marked tiles ÷ all tiles. Inspection is suggested when R &gt; %1$.2f%%.</string>
+    <string name="about_demo_note">The app adjusts color saturation before scoring. The inspection cutoff was selected on synthetic scenes and has not been validated in the field.</string>
+    <string name="about_limits_title">Important limits</string>
+    <string name="about_limits_body">• Screening aid only; not a diagnosis.\n• No independent expert-labelled field cohort yet; no field-accuracy claim.\n• Yellow or dry leaves, soil, saturated colour and unfamiliar backgrounds can trigger false flags.\n• Lighting, blur, framing and JPEG processing change scores.\n• An expert must confirm every flagged area.</string>
+    <string name="about_privacy_title">Private by design</string>
+    <string name="about_privacy_body">The app has no internet permission, no accounts and no analytics. Photos are processed on this phone. Only the latest 20 scans are kept in local app storage.</string>
+    <string name="about_clear_history">Clear local history</string>
+    <string name="about_footer">EXW Scout %1$s · build %2$s</string>
+    <string name="about_footer_note">Research prototype · Not a replacement for an agronomist.</string>
+
+    <string name="cd_leaf">Leaf mark</string>
+    <string name="cd_scan_preview">Result image preview</string>
+    <string name="cd_history_thumb">Scan thumbnail</string>
+    <string name="cd_top_tile">Highest-scoring tile</string>
 </resources>

@@ -1,4 +1,4 @@
-"""D4: run the Android classifier on S0 vectors, then independently check the raw result."""
+"""D4: run the packaged Android classifier on its fixtures and independently check the raw result."""
 
 from __future__ import annotations
 
@@ -17,7 +17,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 APK = ROOT / 'android/app/build/outputs/apk'
-SIM = ROOT / 'fpga/sim'
+GOLDEN = ROOT / 'android/parity/golden'
+OUT = ROOT / 'android/parity/out'
 APP = 'et.edu.aau.exw'
 RUNNER = f'{APP}.test/androidx.test.runner.AndroidJUnitRunner'
 
@@ -28,22 +29,24 @@ def require(ok, message):
 
 
 def check_report(report):
-    manifest = json.loads((SIM / 'vectors/manifest.json').read_bytes())
-    base = SIM / 'out/golden'
-    index = (base / 'vectors.json').read_bytes()
-    require(hashlib.sha256(index).hexdigest() == manifest['vectors']['sha256'], 'Stale index')
-    data = json.loads(index)
+    manifest = json.loads((GOLDEN / 'manifest.json').read_bytes())
+    require(manifest.get('schema') == 'exw-android-model-v1', 'Unexpected Android manifest schema')
+    index_raw = (GOLDEN / 'vectors.json').read_bytes()
+    require(hashlib.sha256(index_raw).hexdigest() == manifest['vectors']['sha256'], 'Stale index')
+    data = json.loads(index_raw)
+    require(data['schema'] == 'exw-android-vectors-v1', 'Unexpected vector index schema')
     require(report['model_sha256'] == data['model_sha256'] == manifest['model_sha256'], 'Wrong model')
-    require(data['interpreter'] == 'BUILTIN_REF' and data['mismatches'] == 0, 'Missing S0 parity')
+    require(data['interpreter'] == 'BUILTIN_REF' and data['mismatches'] == 0, 'Missing model parity')
     for name in ('inputs.bin', 'logits.bin'):
-        raw = (base / name).read_bytes()
+        raw = (GOLDEN / name).read_bytes()
         require(hashlib.sha256(raw).hexdigest() == data['packed_sha256'][name], f'Corrupt {name}')
     require(report['input_sha256'] == data['packed_sha256']['inputs.bin'], 'Wrong inputs')
-    expected = np.frombuffer(raw, dtype=np.int8).reshape(-1, 3)
+    logits_raw = (GOLDEN / 'logits.bin').read_bytes()
+    expected = np.frombuffer(logits_raw, dtype=np.int8).reshape(-1, 3)
     n = len(expected)
     require(n == data['count'] == report['tiles'] == manifest['vectors']['count'] and n >= 256,
             'Unexpected vector count')
-    require(np.array_equal(expected, [r['logits'] for r in data['tiles']]), 'S0 logits/index mismatch')
+    require(np.array_equal(expected, [r['logits'] for r in data['tiles']]), 'Vector logits/index mismatch')
     actual = np.asarray(report['actual_logits'])
     require(actual.shape == expected.shape and actual.dtype.kind in 'iu'
             and actual.min() >= -128 and actual.max() <= 127, 'Invalid signed logits')
@@ -79,19 +82,20 @@ def target(args):
     device = [adb, '-s', serial]
     cmd = [args.sdk / 'emulator' / ('emulator' + suffix), '-avd', args.avd, '-port', str(args.port),
            '-read-only', '-no-snapshot', '-no-window', '-no-boot-anim', '-no-audio']
-    with (SIM / 'out/emulator.log').open('wb') as log:
+    OUT.mkdir(parents=True, exist_ok=True)
+    with (OUT / 'emulator.log').open('wb') as log:
         process = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT)
         try:
             deadline = time.monotonic() + 300
             while time.monotonic() < deadline:
-                require(process.poll() is None, 'Emulator exited; see fpga/sim/out/emulator.log')
+                require(process.poll() is None, 'Emulator exited; see android/parity/out/emulator.log')
                 status = subprocess.run([*device, 'shell', 'getprop', 'sys.boot_completed'],
                                         capture_output=True, timeout=20)
                 if status.returncode == 0 and status.stdout.strip() == b'1':
                     break
                 time.sleep(3)
             else:
-                raise TimeoutError('Emulator did not boot; see fpga/sim/out/emulator.log')
+                raise TimeoutError('Emulator did not boot; see android/parity/out/emulator.log')
             yield device
         finally:
             if process.poll() is None:
@@ -112,7 +116,8 @@ def main():
     selection.add_argument('--recheck', action='store_true', help='Check saved raw output only')
     parser.add_argument('--port', type=int, default=5580)
     args = parser.parse_args()
-    output = SIM / 'out/android_parity.json'
+    OUT.mkdir(parents=True, exist_ok=True)
+    output = OUT / 'android_parity.json'
     if args.recheck:
         passed = check_report(json.loads(output.read_bytes()))
         print('PASS' if passed else 'FAIL', 'saved device logits')
@@ -123,7 +128,7 @@ def main():
             require('Success' in result, result)
         text = call([*device, 'shell', 'am', 'instrument', '-w', '-r', '-e', 'class',
                      APP + '.GoldenParityTest', RUNNER], timeout=420)
-        (SIM / 'out/android_instrumentation.txt').write_text(text, encoding='utf-8')
+        (OUT / 'android_instrumentation.txt').write_text(text, encoding='utf-8')
         print(text)
         require('INSTRUMENTATION_STATUS: exw=' in text, 'Missing fresh device parity result')
         report = json.loads(call([*device, 'exec-out', 'run-as', APP, 'cat', 'files/golden_parity.json']))

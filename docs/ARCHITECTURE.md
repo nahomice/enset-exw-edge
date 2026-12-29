@@ -5,8 +5,10 @@
 under `results_dir`.
 
 ## Tile CNN (`models/tilecnn.py`)
+The edge family spans 14k–107k parameters (budget: < 200k). Android deploys `real_v1` seed 0
+(`tilecnn_base`, 49,827 parameters), with this base configuration:
 conv3x3/2 (16) -> 4 x [depthwise 3x3 + pointwise 1x1] (32, 64, 128, 256; strides 1,2,2,2) -> 6x6 average pool ->
-dense(3). BatchNorm folded into convs at conversion; ReLU6 fused. ~49.8 k parameters (budget: < 200 k).
+dense(3). BatchNorm folded into convs at conversion; ReLU6 fused.
 Input: `pixel - 128` as int8 (scale 1/128, zero point 0). Output: 3 logits (EXW-suspect, other, healthy/background).
 
 Only CONV_2D, DEPTHWISE_CONV_2D, AVERAGE_POOL_2D, RESHAPE, FULLY_CONNECTED compute ops appear in the INT8 graph.
@@ -21,7 +23,10 @@ per-channel FC layer: single rounding, found empirically: 7 of 5862 outputs diff
 
 ## Farm decision
 tile probabilities -> grid -> flagged tiles (P >= 0.5) -> risk R = flagged/total, connected-component cluster count ->
-farm flagged if R >= tau. tau is chosen on validation (highest tau with sensitivity >= 90 %).
+farm flagged if R >= tau. In the research pipeline tau is chosen on validation (highest tau with sensitivity >= 90 %).
+Android v0.4.0 applies bounded saturation normalization to its inference input, then marks
+tiles at `P >= 0.60` and suggests inspection at strict `R > 0.025`. The exported SHA and
+profile ID identify this rule; its selection used synthetic whole scenes.
 
 ## When INT8 loses accuracy
 If macro-F1 drops more than `quant.max_drop_pp`: (1) more/better calibration tiles, (2) per-channel check,

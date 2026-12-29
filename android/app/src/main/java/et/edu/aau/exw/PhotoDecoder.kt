@@ -36,7 +36,7 @@ object PhotoDecoder {
         val reverseRow = orientation == 2 || orientation == 3 || orientation == 6 || orientation == 7
         val w = if (swap) bitmap.height else bitmap.width
         val h = if (swap) bitmap.width else bitmap.height
-        return SceneRgb.resize(w, h) { y, row ->
+        return SceneRgb.fit(w, h) { y, row ->
             val line = if (reverseLine) h - 1 - y else y
             if (swap) bitmap.getPixels(row, 0, 1, line, 0, 1, w)
             else bitmap.getPixels(row, 0, w, 0, line, w, 1)

@@ -7,7 +7,9 @@ Goal: latency and energy per tile and per wide-view image, measured identically 
 Setup (write the actual values into the log row)
 - Airplane mode on, screen brightness fixed at 50 %, battery 50-100 %, phone not charging, no other apps open.
 - Phone cooled to room temperature before the first run; note the room temperature.
-- Same model file (record its SHA-256), same 64 tiles and 3 wide-view images for every run.
+- Same model file for every run: `real_v1` seed 0, SHA-256
+  `2982b5d703c9e8616b878d373942476df3cfb278e715b0d285891835ae14a8aa`, with the same 64 tiles
+  and 3 wide-view benchmark scenes.
 
 Procedure
 1. 5 warm-up inferences, then 30 timed runs; time with `SystemClock.elapsedRealtimeNanos()` around the tile loop only

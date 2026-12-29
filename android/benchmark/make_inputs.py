@@ -1,4 +1,4 @@
-"""D5: freeze a shared inference workload using only S0 tiles and synthetic validation scenes."""
+"""D5: verify the shared Android benchmark workload on the packaged model fixtures."""
 
 import argparse
 import hashlib
@@ -11,8 +11,7 @@ from exw.config import load_config
 from exw.data.tiling import extract_tiles, tile_grid
 
 ROOT = Path(__file__).resolve().parents[2]
-SIM = ROOT / 'fpga/sim'
-OUT = SIM / 'out/phone_inputs'
+GOLDEN = ROOT / 'android/parity/golden'
 TILE_COUNT = 64
 SCENE_COUNT = 3
 
@@ -42,23 +41,24 @@ def generate():
     root = ROOT / 'results/f_series'
     cache = root / 'farm_val.npz'
     frozen = root / 'freeze.json'
-    require(all(p.resolve() == p for p in (cache, frozen, OUT)), 'Redirected input/output')
+    require(all(p.resolve() == p for p in (cache, frozen, GOLDEN)), 'Redirected input/output')
     expected = json.loads(frozen.read_bytes())['sha256']['results/f_series/farm_val.npz']
     require(sha(cache.read_bytes()) == expected, 'Synthetic cache hash mismatch')
     cfg = load_config(ROOT / 'configs/default.yaml')
     h, w = cfg['synthetic']['height'], cfg['synthetic']['width']
     size, stride = cfg['tiles']['size'], cfg['tiles']['stride']
-    manifest = json.loads((SIM / 'vectors/manifest.json').read_bytes())
-    gold = SIM / 'out/golden'
-    index = (gold / 'vectors.json').read_bytes()
-    require(sha(index) == manifest['vectors']['sha256'], 'Stale S0 index')
+    manifest = json.loads((GOLDEN / 'manifest.json').read_bytes())
+    require(manifest['schema'] == 'exw-android-model-v1', 'Unexpected Android manifest')
+    index = (GOLDEN / 'vectors.json').read_bytes()
+    require(sha(index) == manifest['vectors']['sha256'], 'Stale vector index')
     vectors = json.loads(index)
-    packed = (gold / 'inputs.bin').read_bytes()
-    require(vectors['model_sha256'] == manifest['model_sha256'] and
+    packed = (GOLDEN / 'inputs.bin').read_bytes()
+    require(vectors['schema'] == 'exw-android-vectors-v1' and
+            vectors['model_sha256'] == manifest['model_sha256'] and
             sha(packed) == vectors['packed_sha256']['inputs.bin'] and
             len(packed) == vectors['count'] * size * size * 3 and vectors['count'] >= TILE_COUNT
             and all(row['kind'] == 'synthetic' for row in vectors['tiles'][:TILE_COUNT]),
-            'Invalid S0 synthetic inputs')
+            'Invalid synthetic benchmark inputs')
     prefix = packed[:TILE_COUNT * size * size * 3]
     scenes, raw = [], bytearray()
     with np.load(cache, allow_pickle=False) as z:
@@ -79,6 +79,8 @@ def generate():
                 cache_sha256=expected, input_sha256=sha(packed), first_tiles=TILE_COUNT,
                 prefix_sha256=sha(prefix), scenes_sha256=sha(raw), width=w, height=h,
                 tile_size=size, stride=stride, scenes=scenes)
+    require(sha((json.dumps(spec, indent=2) + '\n').encode()) == manifest['benchmark']['sha256'],
+            'Stale benchmark index')
     return spec, bytes(raw)
 
 
@@ -87,14 +89,12 @@ if __name__ == '__main__':
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     spec, raw = generate()
-    if not args.check:
-        OUT.mkdir(exist_ok=True)
     for name, content in [('bench_scenes.rgb', raw),
                           ('bench_index.json', (json.dumps(spec, indent=2)+'\n').encode())]:
-        dest = OUT / name
+        dest = GOLDEN / name
         require(dest.resolve() == dest, 'Redirected output')
         if not args.check:
             dest.write_bytes(content)
-        require(dest.read_bytes() == content, f'Stale benchmark asset {name}')
-    print('PASS: first', spec['first_tiles'], 'S0 tiles;', len(spec['scenes']), 'scenes;',
+        require(dest.is_file() and dest.read_bytes() == content, f'Stale benchmark asset {name}')
+    print('PASS: first', spec['first_tiles'], 'tiles;', len(spec['scenes']), 'scenes;',
           sum(s['count'] for s in spec['scenes']), 'retiled inputs;', spec['scenes_sha256'])
