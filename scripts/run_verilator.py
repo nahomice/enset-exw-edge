@@ -30,17 +30,25 @@ def run(args, work):
     out = SIM / 'out' / args.run
     out.mkdir(exist_ok=False)
     version = subprocess.check_output(['verilator', '--version'], text=True).strip()
-    spec = json.loads((SIM / 'vectors/manifest.json').read_bytes())
-    rom = SIM / 'out/roms_p8'
+    fixture_root = args.fixtures.resolve() if args.fixtures else SIM
+    supported = [(FPGA.parent/'results/next_phase'/n).resolve() for n in ('r4','s1_small')]
+    if args.fixtures and fixture_root not in supported:
+        raise ValueError('Only isolated R4 or S1 fixture directories are supported')
+    small = fixture_root==supported[1]
+    spec = json.loads(((fixture_root if small else SIM) / 'vectors/manifest.json').read_bytes())
+    rom = fixture_root / 'out/roms_p8'
     packed = json.loads((rom / 'rom_manifest.json').read_bytes())
     if packed['model_sha256'] != spec['model_sha256'] or packed['p_lanes'] != 8:
         raise ValueError('Wrong ROMs')
     for file, entry in packed['files'].items():
         if sha(rom / file) != entry['sha256']:
             raise ValueError(f'Bad ROM {file}')
-    index = SIM / 'out/golden/vectors.json'
+    index = fixture_root / 'out/golden/vectors.json'
     vectors = json.loads(index.read_bytes())
-    if (sha(index) != spec['vectors']['sha256'] or vectors['model_sha256'] != spec['model_sha256']
+    summary=json.loads((fixture_root/'summary.json').read_bytes()) if args.fixtures else {}
+    expected = summary.get('fixture_index_sha256',spec['vectors']['sha256'])
+    layer_bytes=summary.get('rtl_layer_bytes',244483)
+    if (sha(index) != expected or vectors['model_sha256'] != spec['model_sha256']
             or vectors['mismatches'] or vectors['count'] != len(vectors['tiles'])):
         raise ValueError('Stale golden vectors')
     n = vectors['count']
@@ -52,6 +60,10 @@ def run(args, work):
     if args.bridge_only:
         sources.append(FPGA / 'rtl/tilecnn_mm.sv')
     sources += [FPGA / 'tb' / f'{bench}.sv' for bench in benches]
+    if small:
+        sources=[fixture_root/p.name if p.name in summary['sources'] else p for p in sources]
+        if any(sha(fixture_root/n)!=h for n,h in summary['sources'].items()):
+            raise ValueError('Generated S1 trial sources changed')
     for path in sources:
         shutil.copyfile(path, work / path.name)
     report = dict(simulator=version, model_sha256=spec['model_sha256'],
@@ -90,12 +102,12 @@ def run(args, work):
             raise ValueError(f'Stale input or golden layer: {tag}')
         for bench in benches:
             options = [f'+TILE={tag}', '+STALL=1'] if bench == 'tb_layers' else [f'+TILES={tile}']
-            log = checked_output([work / bench / f'V{bench}', *options], SIM,
+            log = checked_output([work / bench / f'V{bench}', *options], fixture_root,
                                  out / f'{bench}_{tag}.log', 120)
             if 'FAIL' in log or 'MISMATCH' in log or '%Error' in log:
                 raise ValueError(f'{bench} failed on {tag}')
             if bench == 'tb_layers':
-                if f'PASS (tile_{tag}: 11 layers, 244483 output bytes, 0 mismatches)' not in log:
+                if f'PASS (tile_{tag}: 11 layers, {layer_bytes} output bytes, 0 mismatches)' not in log:
                     raise ValueError(f'Incomplete layer check: {tag}')
             else:
                 match = re.search(r'PASS \(1 tiles, 0 mismatches, 0 class disagreements; '
@@ -112,10 +124,10 @@ def run(args, work):
             if row['tile'] % 10 == 0:
                 path.write_text(json.dumps(report, indent=2))
     cycles = [row['cycles'] for row in report['completed']]
-    report.update(passed=True, layer_bytes=244483 * n, layer_checks=11 * n,
+    report.update(passed=True, layer_bytes=layer_bytes * n, layer_checks=11 * n,
                   rtl_min_cycles=min(cycles), rtl_max_cycles=max(cycles))
     path.write_text(json.dumps(report, indent=2))
-    print(f'PASS: {n} tiles, {11*n} layers, {244483*n} bytes, cycles {min(cycles)}..{max(cycles)}')
+    print(f'PASS: {n} tiles, {11*n} layers, {layer_bytes*n} bytes, cycles {min(cycles)}..{max(cycles)}')
 
 
 if __name__ == '__main__':
@@ -123,8 +135,11 @@ if __name__ == '__main__':
     parser.add_argument('--jobs', type=int, default=2)
     parser.add_argument('--bridge-only', action='store_true')
     parser.add_argument('--run', default='verilator_full')
+    parser.add_argument('--fixtures', type=Path, help='Use the isolated R4-01 fixture root')
     args = parser.parse_args()
     if not re.fullmatch(r'[a-zA-Z0-9_-]+', args.run) or args.jobs < 1:
         parser.error('Use a unique run name and positive jobs')
+    if args.fixtures and args.bridge_only:
+        parser.error('R4 uses the layer and full-network benches')
     with TemporaryDirectory(prefix='exw_verilator_') as temp:
         run(args, Path(temp))

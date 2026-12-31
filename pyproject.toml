@@ -21,7 +21,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-tf = ["tensorflow-cpu"]
+# TensorFlow 2.22 fails to import with NumPy 2.6's built-in issubdtype.
+tf = ["tensorflow-cpu", "numpy<2.6"]
 dev = ["pytest", "ruff"]
 
 [tool.setuptools.packages.find]

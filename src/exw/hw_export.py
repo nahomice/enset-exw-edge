@@ -88,7 +88,7 @@ def _geometry(operator, name, layer, inp, out):
     return kernel, stride, mode, pads
 
 
-def describe(blob):
+def describe(blob, *, allow_small=False):
     from tensorflow.lite.python import schema_py_generated as schema
 
     fb = schema.Model.GetRootAsModel(blob, 0)
@@ -165,8 +165,10 @@ def describe(blob):
           prev == ref.get_output_details()[0]['index'], 'Not the frozen TileCNN')
     check(layers[0]['input_shape'] == [1, 96, 96, 3] and layers[-1]['output_shape'] == [1, 3],
           'Unexpected model I/O')
-    check([s['out_channels'] for s in layers] == [16,16,32,32,64,64,128,128,256,256,256,3],
-          'Wrong TileCNN width')
+    widths=[16,16,32,32,64,64,128,128,256,256,256,3]
+    if allow_small:
+        widths=[16,16,24,24,48,48,96,96,192,192,192,3]
+    check([s['out_channels'] for s in layers] == widths, 'Wrong TileCNN width')
     check([s['kernel'][0] for s in layers[:10]] == [3,3,1,3,1,3,1,3,1,6] and
           [s['stride'][0] for s in layers[:9]] == [2,1,1,2,1,2,1,2,1], 'Wrong kernel or stride')
     return golden, ref, layers, memories

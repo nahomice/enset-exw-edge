@@ -457,3 +457,151 @@ Reproduce from the repository root with `scripts/export_android_model.py
 --check` and `scripts/compare_android_scenes.py --final-audit` in the project
 Python environment. The experiment requires no real photos. The older
 development screen can be replayed with `--development <example-directory>`.
+
+## Next phase preregistration — 2026-12-30
+
+All earlier entries remain historical. No AI-generated label may be promoted to an expert label.
+Locked originals may be read only by R0's checksum/pHash exclusion step; they are not inputs to
+training, calibration, model/threshold selection, parity, contact sheets, or preview inference.
+
+| ID | Question and data / split | Operating point and outcomes | Uncertainty / gate |
+|---|---|---|---|
+| R0-01 | What local real photos and potentially independent wide-view groups exist? Inventory raw originals, raw duplicates, real-batch copies, and external photographs; exclude generated derivatives and non-photo rasters. Exclusion-only comparison to the 22 locked checksums and EXIF-oriented 64-bit pHash (Hamming ≤4), including transitive duplicate links. Prefer existing capture metadata; unidentified captures remain unresolved, not invented singleton farms. Audit training membership against all F slot manifests and the real_v1 manifest/report exclusions. | No classification cutoff. Counts by source/view, host, draft/folder class, unique SHA, and pHash group. Keep unknowns and metadata conflicts visible, and preserve weak-label provenance. | Inventory census, no CI. Historical membership means *documented in these manifests*, not lifetime independence. |
+| R1-GATE-01 | Can all usable non-locked wide views be partitioned into five nonempty capture-group folds? Merge duplicates/capture/site aliases conservatively. Require a defensible group for every eligible view; no tile or view-level fallback. | No predictions in gate. Record group counts, missing/conflicting groups and class coverage. A subsequent grouped CV uses 3 matched seeds and CB/A1/A2/A3-style fits from scratch with real ancestors of each outer fold removed before feature generation. Primary synthetic-val 1% non-target cap and synthetic farm validation R cut; no inner-real threshold in this round. | If the gate passes, use 2,000 capture-group bootstrap draws on out-of-fold predictions conditional on folds/models. Report per-image risk, marked tiles and 4-connected clusters, and flagged share on presumed healthy; report missing positive class support. |
+| S4-01 | Did any A2/A3 archived training file share a capture group with corrected B7 views 27–32? Join freeze lineage and raw metadata, audit SHA/pHash, source capture proxy, and raw site/farm separately. | No score threshold; report intersection counts by slot and distinguish file disjointness from capture disjointness. | Census, no CI. Do not rerate historical B7 as independent if overlap exists. |
+| H1-01 | What is single-thread batch-1 CPU invoke latency for **CB12 base INT8**? Frozen 263 S0 synthetic fixtures, fixed order; preallocate, set each tile before timing, 2 warm-up passes and 12 timed passes for optimized CPU and BUILTIN_REF. | Median, p95 and MAD in ms/tile; hardware cycle conversion at assumed 50 MHz is explicitly simulated. No classification cutoff. | 2,000 bootstrap resamples of whole timed passes for median latency; describes repeatability on this host only. |
+| H2-01 | How do CB12 P=8/16/24 scale analytically? Use archived layer shapes and published P=8 fit as reference. | Lane-rounded MAC schedule plus shared requantizer occupancy and P=8 residual overhead, nominal DSP lane packing and M10K banking estimates. No classification cutoff. P=16 synthesis only if current datapath addressing/packing support it without redesign. | No sampling CI for deterministic estimate; report assumptions and distinguish Fitter output. |
+| H3-01 | Is the authoritative manual for the actual DE1-SoC Cyclone V available? Check document board/part identity before assigning pins. | No timing or classification threshold; only verified documents can inform pins. | STOP before any board work if the correct manual is absent. No pin guesswork. |
+
+### R0-01 / R1-GATE-01 / S4-01 outcomes
+
+Command: `python scripts/audit_real_manifest.py`. `data/real_manifest.csv` contains 3,914
+paths, 3,281 byte-unique photos and 3,065 transitive pHash groups. 2,481 unique photos
+have documented F-series or real_v1 training membership. No non-locked file matched the
+22 locked fingerprints at the fixed radius. Host assignments are inferred from source
+metadata. The 59 byte-unique usable wide views have 58 presumed-healthy drafts and one
+draft EXW suspect; zero expert-confirmed wide-view positives are evidenced. There are
+34 grouped views in nine capture components, with 25 unassigned, 19 with conflicting
+labels and 41 in the union. The all-image R1 gate failed; no folds were fabricated or
+models claimed as out-of-fold. S4 found zero exact, direct pHash-near, archived capture
+proxy or raw site matches for B7 in each of F07 through F12. This is archive/proxy-level
+evidence and does not establish independent physical capture sites. Census: no CI.
+
+H3-01: the local `DE1_UserManual_v1017.pdf` identifies the old DE1/Cyclone II, not the
+DE1-SoC Cyclone V. The correct attached manual is absent. Board work and pin assignments stopped.
+
+### Follow-on protocols preregistered before execution
+
+| ID | Design | Threshold, results, uncertainty |
+|---|---|---|
+| R2-01 | Real leaf, folder labels only; use the exact-deduplicated R0 manifest with unambiguous inferred hosts, remove cross-host and contradictory pHash groups, and freeze one 5-fold stratified grouped split per host (fold 0 test, fold 1 validation, other folds train). Train a fresh nano TileCNN for each of four directions (two within-host and two cross-host), seeds 0/1/2, 8 epochs, matched recipe. Use one resized training tile per source; use five 96px tiles from a 144px resize for each eval source, keeping all tiles of a file together. | Select on source-host validation loss only; evaluate all seeds; score P(EXW) and image-mean P(EXW), cutoff 0.5 for binary confusion/accuracy, report AUC by host. 2,000 joint source/pHash-group bootstrap draws for mean AUC conditional on split/fits; label broad host transfer as exploratory. |
+| R3-01 | Fixed A1 reference INT8 seeds 0/1/2 on real-texture composites only: healthy draft wide backgrounds with assigned groups and no conflict/history relation to A1, and archived F-series held-out leaf folders in no A1 training pHash group. For each of 24 backgrounds selected by group round-robin, paste one each EXW/other/healthy crop (same size and position per background) with deterministic feathering. Require ≥5 background groups and ≥8 independent held-out leaf groups per class. | Each A1 model uses its archived synthetic-validation 1% tile/farm cut. Per-seed and average EXW sensitivity and non-EXW specificity (composite labels only); 2,000 paired background-group × leaf-group bootstrap draws; report any coverage failure. |
+| R4-01 | Sample 512 real tiles without replacement by wide/close × inferred host, seed 42, take spread across source files and expand wide views only as needed; original files must match the R0 checksum. Frozen CB12 shared across all backends; 500+ is parity evidence, not accuracy. | Compare raw logits and, where available, intermediate activations. Exactly zero C99/RTL/reference-to-golden mismatches required; report optimized/Android LSB histogram and class differences separately against exact zero as requested. No prediction threshold or CI. |
+| B8-01 / R5-01 | QA all R0 photos; report duplicate, conflict and missing capture counts; contact sheets for each unique photo, show existing draft boxes only with no diagnosis inferred; keep all images and box coordinates local. Freeze final evaluation protocol before any locked predictions. | No model cutoff for labeling QA and no CI for inventory. Expert labels required before the one-time untouched locked evaluation. |
+| S1-01 / S2-01 | V3 frozen train/val/val_shift/test/test_shift, one strong recipe and three matched seeds across nano/small/base/k5, maximum 25 epochs with patience 5. Save per-epoch val macro-F1/EXW recall and majority baseline. Use mixture-matched validation only for newly fitted real/composite variants. Do not invent per-epoch predictions for archive-only histories. | Three-seed mean and sample SD; pair resampled seed plus site for macro-F1 CIs. Small is competitive only if mean shifted-test INT8 F1 is within 2 pp of base and the paired 95% lower bound vs. base exceeds −5 pp; only then run isolated S0/RTL. |
+| S3-01 | Replay saved V3 FP32/INT8 on four archived tile splits, join scene IDs to V3 site metadata for three reported scene splits, and read A3/real_v1 archived matched within-source AUC and G3/G4 denominators. | Use archived inclusive scene cut; sweep scene risk thresholds descriptively only. Report Wilson intervals by scene, separate 2,000 site-bootstrap draws, exact argmax disagreement denominators. A3 vs real_v1 ranking from frozen evaluation only: use saved group/seed draws when comparable, no new threshold. |
+
+R2-01 clarification before fitting: train six models (two source hosts × three seeds),
+each evaluated in both fixed target directions. This yields twelve evaluations on paired
+checkpoints without redundantly refitting an identical source-host recipe.
+
+R3-01 amendment before any composite rendering/predictions: if fewer than 24 eligible
+unique background pHash groups exist, use all eligible groups/images up to 24, require
+at least 12 backgrounds and the original five capture-group minimum. Match class
+counts within each background and report the observed denominator.
+
+### 2026-12-31 — interrupted jobs and unchanged-protocol resumption
+
+R3-01 initially exceeded the foreground tool's 680 s limit before producing a summary.
+Retry in a persistent process; checkpoint each complete background and verify saved
+parent identities on resumption. S1-01 finished four seed-0 fits, then stopped during
+seed 1. Resume the missing architecture/seed slots only and archive any incomplete
+outputs. No recipe, data, threshold, endpoint or CI change in either retry.
+
+R4-01 Android attempt stopped before inference at the model checksum check after
+streaming bytes through ADB shell stdin on Windows. Retry via binary ADB sync and
+app-private copy, with both digests enforced and temporary copies removed. No
+fixture, runtime options, or zero-mismatch criterion changed.
+
+**R1-DESC-01 — preregistered supplement (not R1 CV).** Question: what does the
+synthetic-only frozen CB control actually mark on all 59 byte-unique usable wide
+views, including uncertain labels and unknown capture groups? No refit or split;
+evaluate archived CB seeds 0/1/2 (F01–03) whose training ancestry is synthetic
+only. Verify R0 file digests; EXIF-correct RGB, long side 960, 96/48 tiling.
+Use each seed's already archived synthetic-val 1% tile and farm cut; per-image
+R, tile denominator/count and connected clusters. Aggregate separately for
+non-conflicting presumed healthy, conflicting presumed healthy, and draft
+suspect; present exploratory conditional 95% intervals only for non-conflicting
+presumed healthy with documented capture groups (2,000 whole-group draws,
+paired seeds). No sensitivity estimate from the lone draft suspect. No inference
+on locked data and no resulting change to model or threshold.
+
+R1-DESC-01 resumed: F01–03 reference reused CB12–14 artifacts rather than local
+copies of the INT8 files. Resolve each to the original CB artifact only if its
+hash matches the F report. Save a complete per-image checkpoint before proceeding.
+
+S1-01 evaluation retry: checkpoint each site-bootstrap split, shifted test first.
+S3-01 retry: for cut sweeps recover exact counts by rounding archived risks ×266
+(risk was stored to three decimals, enough for 266 tiles). Verify dimensions, both
+endpoints against reference reruns and all frozen confusion counts. Tile disagreement
+still uses fresh FP32/INT8 logits. This is a runtime change, not a new cutoff or metric.
+
+### Next-phase outcomes — real image and hardware
+
+| ID | Evidence and command | Outcome |
+|---|---|---|
+| R1-DESC-01 | `python scripts/replay_real_wide.py` | 177 seed–image rows for 59 photographs. Marked above the scene cutoff: 78/117 non-conflicting presumed-healthy, 35/57 conflicting presumed-healthy, 3/3 for one draft suspect. Six documented capture groups: 40/54 flagged (74.1%, clustered 95% CI 50.0–90.0%). This is a descriptive replay, not R1 CV or field accuracy. |
+| R2-01 | `python scripts/real_leaf_transfer.py` (run through `scripts/run_next_phase_training.py all`) | Group-held-out image AUC (three seeds): banana→banana .741 [.686,.795], banana→enset .673 [.612,.730], enset→banana .486 [.418,.557], enset→enset .882 [.836,.919]. Banana 257 test files, 162 folder positives; enset 200, 100 folder positives. See `results/next_phase/r2/summary.json` for five-crop results and exact confusion counts. |
+| R3-01 | `python scripts/real_texture_composites.py` | 18 backgrounds from six groups × three label variants × three archived A1 models. 54/54 positive and 108/108 non-target model–scene pairs flagged. Sensitivity 100% and specificity 0%; observed two-way percentile intervals degenerate to [100,100]% and [0,0]%. The outcomes expose a failed operating point on these composites. |
+| R4-01 | `python scripts/real_fixture_parity.py`; `gcc -O2 -std=c99 fpga/hps/arm_baseline/golden_c/golden_infer.c -o results/next_phase/r4/golden_c`; `results/next_phase/r4/golden_c fpga/sim/vectors results/next_phase/r4/out/golden/inputs.bin results/next_phase/r4/out/golden/logits.bin 512`; `python3 scripts/run_verilator.py --jobs 3 --run r4_real_512 --fixtures results/next_phase/r4`; `python scripts/run_local_real_android.py --serial emulator-5554` | Reference, C99 and RTL matched golden for 512 tiles. Verilator: 5,632 layer comparisons, 125,175,296 bytes and 873,829 cycles/tile. Optimized host: 147/512 at max 1 LSB; Android: 126/512 at max 1 LSB. Both changed one argmax (tile 334). **Strict Android exactness failed.** |
+| H1-01 | `python scripts/bench_cb12.py` | i7-1165G7 optimized single-thread median .1547 ms/tile [95% .1543,.1549]; reference 7.6719 [7.4884,8.2563]. At a hypothetical 50 MHz, the recorded RTL interval translates to 17.4766 ms, with different transport scope. No measured speedup. |
+| H2-01 | Same command, schedule and packing scenarios | P=8/16/24 nominal cycles 873,829/508,069/495,973; estimated DSP 24/28/32 and packed-bank M10K 213/213/195. These are scenario estimates. `tilecnn_top` has fixed 744-entry requant stores and uses log2(P) shifts and low-bit lane addressing, and the P8 channel/ROM assumptions are not verified at P16 or P24. Quick Quartus was deferred rather than compiling an unverified alternate datapath. |
+| B8-01 | `python scripts/make_expert_review.py` | 69 private review sheets, 3,281 unique photos, one existing draft box, 77 review flags. Expert fields left blank. |
+
+R5-01: [frozen final plan](final_eval_plan.md). **STOP before any locked inference**
+until expert labels are supplied. Board work is stopped independently at H3-01.
+
+**S1-RTL-01 preregistration.** S1 shifted-test pairing meets the competitive gate
+(small − base −0.89 pp with CI [−4.88,+3.61] pp). Verify the fixed seed-0 small
+model using S0's 263 synthetic fixtures (258 stratified cached inputs and five
+corner fixtures). Generate isolated P=8 ROM and top/layer descriptors to match
+its narrower channels; use the same arithmetic and benchmarks. Exact reference,
+every RTL checked layer and all three logits must match with zero mismatches.
+No classification cutoff or metric CI; report exact counts and all simulated cycles.
+
+### Next-phase outcomes — synthetic and alternate-width RTL
+
+`python scripts/run_next_phase_training.py s1` completed 12 matched fits;
+`python scripts/next_phase_stats.py s1` replayed both backends and wrote paired
+site/seed intervals and counts in `results/next_phase/s1/paired_summary.json`.
+Shifted-test INT8 macro-F1 mean ± seed SD (paired site/seed percentile interval):
+nano 79.14 ± 22.54% [53.91,93.70], small 90.89 ± 1.44% [86.26,93.86],
+base 91.78 ± 1.93% [87.31,94.84], k5 75.51 ± 23.16% [51.40,90.85].
+One nano and one k5 run selected epoch 1 and remain included. Small passed
+the trigger relative to base (−0.89 pp [−4.88,+3.61]); no superiority claim.
+Epoch history files record macro-F1, EXW recall, training-majority baseline
+and checkpoint for all new fits. Archived class curves cannot be reconstructed
+without epoch checkpoints; keep historical loss curves on shared scales.
+
+`python scripts/next_phase_stats.py s3` wrote Wilson and site-bootstrap intervals,
+cutoff sweeps, distractor denominators, and all four original V3 tile comparisons
+in `results/next_phase/s3_summary.json`: FP32/INT8 disagreements 2, 0, 1, 1
+out of 1,500 each for val, val_shift, test, test_shift. Paired leaf AUC change
+(real_v1 − A3) was −2.87 pp [−9.54,+3.69] for enset and +1.24 pp [−4.42,+7.32]
+for banana. Recovered risks match the archived confusion counts. No refit.
+
+S1-RTL-01: `python scripts/export_small_rtl_trial.py` passed 3,156 exact Python
+reference layer checks. `python3 scripts/run_verilator.py --jobs 3 --run s1_small_263
+--fixtures results/next_phase/s1_small` passed all 263 tiles, 2,893 compute checks
+and 53,072,085 comparison bytes with zero mismatches. All runs took 624,893
+simulated cycles. The isolated trial did not replace CB12 or establish timing.
+
+R1-VIZ-01 presentation-only protocol: render all 59 existing checkpointed R1-DESC-01
+wide views in deterministic manifest order with their saved three-seed risk, tile
+counts, clusters and inspection flags. No rerun, new cutoff, label edit or endpoint;
+intervals are those of R1-DESC-01. Keep the PDF, paths and identifying photos private.
+
+R1-VIZ-01 outcome: `python scripts/make_private_wide_atlas.py` rendered 59 photos
+and all 177 saved predictions across 10 pages. Verified the atlas, the 23-page
+aggregate report with 25 embedded figures, and the 3,281 blank expert review
+rows. `python -m pytest -q`: 65 passed; Ruff and the release guard passed.

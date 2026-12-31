@@ -58,6 +58,22 @@ def make_ds(X_uint8, y, weights: dict, batch: int, train: bool, seed: int, aug: 
     return ds.batch(batch).prefetch(tf.data.AUTOTUNE)
 
 
+class ValidationHistory(tf.keras.callbacks.Callback):
+    def __init__(self, data, validation_labels):
+        super().__init__()
+        self.data = data
+        self.labels = np.asarray(validation_labels)
+        self.f1, self.recall = [], []
+
+    def on_epoch_end(self, epoch, logs=None):
+        from sklearn.metrics import f1_score
+
+        pred = np.concatenate([self.model(x, training=False).numpy().argmax(1) for x, _, _ in self.data])
+        self.f1.append(float(f1_score(self.labels, pred, labels=np.unique(self.labels), average='macro', zero_division=0)))
+        positive = self.labels == 0
+        self.recall.append(float(np.mean(pred[positive] == 0)) if positive.any() else None)
+
+
 def train_one(
     cfg: dict,
     tr: dict,
@@ -89,16 +105,15 @@ def train_one(
         loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
         metrics=["accuracy"],
     )
+    val_ds = make_ds(va['X'], va['y'], {i: 1.0 for i in range(N_CLASSES)}, tc['batch_size'], False, seed)
+    val_history = ValidationHistory(val_ds, va['y'])
+    stopping = tf.keras.callbacks.EarlyStopping(patience=tc['patience'], restore_best_weights=True)
     hist = model.fit(
         make_ds(tr["X"], tr["y"], cw, tc["batch_size"], True, seed, aug=aug),
-        validation_data=make_ds(
-            va["X"], va["y"], {i: 1.0 for i in range(N_CLASSES)}, tc["batch_size"], False, seed
-        ),
+        validation_data=val_ds,
         epochs=tc["epochs"],
         verbose=0,
-        callbacks=[
-            tf.keras.callbacks.EarlyStopping(patience=tc["patience"], restore_best_weights=True)
-        ],
+        callbacks=[val_history, stopping],
     )
     model.save(out_dir / f"model_seed{seed}.keras")
     info = dict(
@@ -113,6 +128,10 @@ def train_one(
         train_acc=[float(v) for v in hist.history.get("accuracy", [])],
         val_loss=[float(v) for v in hist.history["val_loss"]],
         val_acc=[float(v) for v in hist.history["val_accuracy"]],
+        val_macro_f1=val_history.f1,
+        val_exw_recall=val_history.recall,
+        selected_epoch=stopping.best_epoch + 1,
+        val_majority_baseline=float(np.mean(va['y'] == np.bincount(tr['y']).argmax())),
     )
     with open(out_dir / f"history_seed{seed}.json", "w") as f:
         json.dump(info, f, indent=1)
